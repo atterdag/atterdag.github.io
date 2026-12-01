@@ -1,12 +1,462 @@
-<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
-<html>
-    <head>
- <title>Redirecting to atterdag's GitHub repository</title>
- <meta http-equiv="REFRESH" content="0;URL=https://github.com/atterdag">
-    </head>
-    <body>
- <script type="text/javascript">
-     window.opener = null;
- </script>
-    </body>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Valdemar Lemche</title>
+<meta name="description" content="Projects by Valdemar Lemche: a Rust curriculum, architecture tools, infrastructure automation from the WebSphere and LDAP years, and a few things for games.">
+<meta property="og:title" content="Valdemar Lemche">
+<meta property="og:description" content="A Rust curriculum, architecture tools, infrastructure automation and a few things for games.">
+<meta property="og:url" content="https://atterdag.lemche.net/">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2314305C'/%3E%3Cpath d='M6 26h20M6 26V6M6 6h8M22 26v-8' stroke='%23fff' stroke-width='2.5' fill='none'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --film: #E6ECEE;
+    --grid: #C9D5DA;
+    --ink: #1F2A30;
+    --muted: #55656D;
+    --line: #2B4C9B;
+    --mark: #E9C63B;
+    --sheet: #F3F6F7;
+    --measure: 66ch;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --film: #14305C;
+      --grid: #24457A;
+      --ink: #EEF3F8;
+      --muted: #A9BCD6;
+      --line: #9CC0FF;
+      --mark: #E9C63B;
+      --sheet: #183766;
+    }
+  }
+
+  * { box-sizing: border-box; }
+
+  html {
+    background-color: var(--film);
+    background-image:
+      linear-gradient(var(--grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size: 24px 24px;
+    background-position: -1px -1px;
+  }
+
+  body {
+    margin: 0;
+    color: var(--ink);
+    font-family: "Archivo", "Helvetica Neue", Arial, sans-serif;
+    font-variation-settings: "wdth" 100;
+    font-size: 1.0625rem;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  a { color: var(--line); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+  a:hover { text-decoration-thickness: 2px; }
+  a:focus-visible { outline: 2px solid var(--line); outline-offset: 3px; border-radius: 1px; }
+
+  /* The drawing sheet: a single framed area, like the border of a drawing. */
+  .sheet {
+    max-width: 1080px;
+    margin: 32px auto 48px;
+    padding: 0 24px;
+  }
+  .frame {
+    border: 2px solid var(--ink);
+    outline: 1px solid var(--ink);
+    outline-offset: 6px;
+    background: color-mix(in srgb, var(--sheet) 82%, transparent);
+  }
+
+  /* ---------- Hero: dimension line and name ---------- */
+  .hero { padding: 56px 48px 40px; }
+
+  .dimension {
+    position: relative;
+    height: 28px;
+    margin: 0 0 14px;
+    color: var(--line);
+    font-variation-settings: "wdth" 75;
+    font-size: 0.9375rem;
+  }
+  .dimension .rule {
+    position: absolute;
+    left: 0; right: 0; top: 13px;
+    height: 1px;
+    background: currentColor;
+    transform-origin: center;
+    animation: draw 1.1s cubic-bezier(.6, 0, .2, 1) .2s both;
+  }
+  .dimension .rule::before,
+  .dimension .rule::after {
+    content: "";
+    position: absolute;
+    top: -5px;
+    width: 0; height: 0;
+    border-top: 5px solid transparent;
+    border-bottom: 5px solid transparent;
+  }
+  .dimension .rule::before { left: 0; border-right: 10px solid currentColor; }
+  .dimension .rule::after { right: 0; border-left: 10px solid currentColor; }
+  .dimension .tick {
+    position: absolute; top: 0; width: 1px; height: 28px; background: currentColor;
+  }
+  .dimension .tick.l { left: 0; }
+  .dimension .tick.r { right: 0; }
+  .dimension .value {
+    position: absolute;
+    left: 50%; top: 0;
+    transform: translateX(-50%);
+    padding: 0 12px;
+    background: var(--sheet);
+    line-height: 26px;
+    animation: appear .4s ease-out 1.1s both;
+    white-space: nowrap;
+  }
+  @keyframes draw { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+  @keyframes appear { from { opacity: 0; } to { opacity: 1; } }
+
+  h1 {
+    margin: 0;
+    font-size: clamp(2.75rem, 9.4vw, 6.75rem);
+    line-height: 0.92;
+    font-weight: 820;
+    font-variation-settings: "wdth" 125;
+    letter-spacing: -0.02em;
+  }
+
+  .lede {
+    max-width: var(--measure);
+    margin: 28px 0 0;
+    font-size: 1.1875rem;
+    line-height: 1.5;
+  }
+
+  /* ---------- Title block ---------- */
+  .titleblock {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    border-top: 2px solid var(--ink);
+  }
+  .titleblock > div {
+    padding: 10px 14px 12px;
+    border-right: 1px solid var(--ink);
+    min-width: 0;
+  }
+  .titleblock > div:last-child { border-right: 0; }
+  .titleblock dt {
+    font-variation-settings: "wdth" 70;
+    font-size: 0.78rem;
+    color: var(--muted);
+    margin: 0 0 2px;
+  }
+  .titleblock dd {
+    margin: 0;
+    font-weight: 600;
+    font-size: 1rem;
+    overflow-wrap: anywhere;
+  }
+
+  /* ---------- Sections ---------- */
+  section { padding: 44px 48px 8px; border-top: 1px solid var(--ink); }
+  section:last-of-type { padding-bottom: 44px; }
+
+  h2 {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin: 0 0 6px;
+    font-size: 1.5rem;
+    font-weight: 750;
+    font-variation-settings: "wdth" 112;
+  }
+  /* Detail callout: the circled letter a drawing uses to refer to a detail. */
+  .callout {
+    flex: none;
+    display: inline-grid;
+    place-items: center;
+    width: 2rem; height: 2rem;
+    border: 2px solid var(--line);
+    border-radius: 50%;
+    color: var(--line);
+    font-size: 0.95rem;
+    font-variation-settings: "wdth" 100;
+  }
+  .section-note {
+    max-width: var(--measure);
+    margin: 0 0 22px 46px;
+    color: var(--muted);
+  }
+
+  /* Featured project: the one highlighted entry on the sheet. */
+  .feature {
+    position: relative;
+    margin: 0 0 28px 46px;
+    padding: 22px 24px 22px 26px;
+    border: 2px solid var(--ink);
+    max-width: 760px;
+  }
+  .feature::before {
+    /* highlighter stroke along the left edge */
+    content: "";
+    position: absolute;
+    left: -2px; top: -2px; bottom: -2px;
+    width: 8px;
+    background: var(--mark);
+  }
+  .feature h3 {
+    margin: 0 0 8px;
+    font-size: 1.375rem;
+    line-height: 1.2;
+    font-weight: 750;
+    font-variation-settings: "wdth" 100;
+  }
+  .feature p { margin: 0 0 14px; max-width: var(--measure); }
+  .feature .links { display: flex; flex-wrap: wrap; gap: 8px 22px; margin: 0; }
+
+  /* ---------- Parts list ---------- */
+  .parts {
+    width: calc(100% - 46px);
+    margin-left: 46px;
+    border-collapse: collapse;
+    font-size: 1rem;
+  }
+  .parts caption {
+    caption-side: top;
+    text-align: left;
+    padding: 0 0 6px;
+    font-variation-settings: "wdth" 70;
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+  .parts th {
+    text-align: left;
+    font-weight: 600;
+    font-variation-settings: "wdth" 70;
+    font-size: 0.82rem;
+    color: var(--muted);
+    padding: 6px 12px 6px 0;
+    border-bottom: 2px solid var(--ink);
+  }
+  .parts td {
+    padding: 11px 12px 11px 0;
+    border-bottom: 1px solid color-mix(in srgb, var(--ink) 28%, transparent);
+    vertical-align: top;
+  }
+  .parts td.name { font-weight: 600; white-space: nowrap; }
+  .parts td.what { max-width: 52ch; }
+  .parts td.kind, .parts td.year { color: var(--muted); white-space: nowrap; font-variation-settings: "wdth" 85; }
+  .parts .fork { color: var(--muted); font-weight: 400; font-variation-settings: "wdth" 85; }
+
+  /* ---------- Footer ---------- */
+  footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px 24px;
+    padding: 14px 48px;
+    border-top: 2px solid var(--ink);
+    font-variation-settings: "wdth" 80;
+    font-size: 0.875rem;
+    color: var(--muted);
+  }
+  footer p { margin: 0; }
+
+  /* ---------- Small screens ---------- */
+  @media (max-width: 760px) {
+    .sheet { margin: 16px auto 28px; padding: 0 12px; }
+    .hero { padding: 36px 20px 28px; }
+    section { padding: 32px 20px 4px; }
+    footer { padding: 14px 20px; }
+    .titleblock { grid-template-columns: 1fr 1fr; }
+    .titleblock > div:nth-child(2) { border-right: 0; }
+    .titleblock > div:nth-child(-n+2) { border-bottom: 1px solid var(--ink); }
+    .section-note, .feature { margin-left: 0; }
+    .parts { width: 100%; margin-left: 0; }
+    .parts thead { display: none; }
+    .parts tr { display: block; padding: 10px 0; border-bottom: 1px solid color-mix(in srgb, var(--ink) 28%, transparent); }
+    .parts td { display: inline; padding: 0; border: 0; }
+    .parts td.name { display: block; white-space: normal; }
+    .parts td.what { display: block; margin: 2px 0; }
+    .parts td.kind::after { content: ", "; }
+  }
+
+  @media (max-width: 480px) {
+    .titleblock { grid-template-columns: 1fr; }
+    .titleblock > div { border-right: 0; border-bottom: 1px solid var(--ink); }
+    .titleblock > div:last-child { border-bottom: 0; }
+    .titleblock dd { overflow-wrap: normal; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .dimension .rule, .dimension .value { animation: none; }
+  }
+</style>
+</head>
+<body>
+<main class="sheet">
+  <div class="frame">
+
+    <header class="hero">
+      <div class="dimension" aria-hidden="true">
+        <span class="tick l"></span><span class="tick r"></span>
+        <span class="rule"></span>
+        <span class="value">On GitHub 2013 to 2026</span>
+      </div>
+      <h1>Valdemar Lemche</h1>
+      <p class="lede">
+        This sheet lists what I have built in public: infrastructure automation from the WebSphere and LDAP years,
+        tools for architecture decisions, a Rust curriculum, and a few things for games.
+        The game projects needed the least architecture, and got the most stars.
+      </p>
+    </header>
+
+    <dl class="titleblock">
+      <div><dt>Drawn by</dt><dd>Valdemar Lemche</dd></div>
+      <div><dt>Location</dt><dd>Sweden</dd></div>
+      <div><dt>Writing</dt><dd><a href="https://valdemar.lemche.net">valdemar.lemche.net</a></dd></div>
+      <div><dt>Code</dt><dd><a href="https://github.com/atterdag">github.com/atterdag</a></dd></div>
+    </dl>
+
+    <section aria-labelledby="current">
+      <h2 id="current"><span class="callout" aria-hidden="true">A</span>Current work</h2>
+      <p class="section-note">Projects from 2024 to 2026.</p>
+
+      <article class="feature">
+        <h3>Modern Rust Development and AI Code Analysis</h3>
+        <p>
+          A Rust curriculum for engineers who come from Perl and Python. Eighteen chapters grow one telemetry
+          platform from a command-line tool to Axum services, PostgreSQL, MongoDB, Kafka, a FEEL and DMN rule engine,
+          WebAssembly, a Linux desktop console, and distroless containers. A glossary of 78 terms ties the chapters together.
+        </p>
+        <p class="links">
+          <a href="https://atterdag.lemche.net/Modern-Rust-Development-and-AI-Code-Analysis/">Read the curriculum</a>
+          <a href="https://github.com/atterdag/Modern-Rust-Development-and-AI-Code-Analysis">Source on GitHub</a>
+        </p>
+      </article>
+
+      <table class="parts">
+        <caption>Parts list, current work</caption>
+        <thead><tr><th scope="col">Project</th><th scope="col">What it is</th><th scope="col">Built with</th><th scope="col">Updated</th></tr></thead>
+        <tbody>
+          <tr>
+            <td class="name"><a href="https://github.com/atterdag/Miro-Decision-Canvas-App">Miro Decision Canvas</a></td>
+            <td class="what">A Miro app that adds a decision canvas to any board, with context, analysis and outcome in three bands.</td>
+            <td class="kind">TypeScript</td><td class="year">2026</td>
+          </tr>
+          <tr>
+            <td class="name"><a href="https://github.com/atterdag/obsidian-review-comments">obsidian-review-comments</a> <span class="fork">fork</span></td>
+            <td class="what">Review comments for Obsidian in the style of Notion, stored as CriticMarkup.</td>
+            <td class="kind">TypeScript</td><td class="year">2026</td>
+          </tr>
+          <tr>
+            <td class="name"><a href="https://github.com/atterdag/ARTEX">ARTEX</a> <span class="fork">fork</span></td>
+            <td class="what">English translation of an AI system for autonomous penetration testing.</td>
+            <td class="kind">Go</td><td class="year">2026</td>
+          </tr>
+          <tr>
+            <td class="name"><a href="https://github.com/atterdag/archflow-it-architecture-hub">ArchFlow</a></td>
+            <td class="what">Concept for a shared hub where IT architects document, visualise and decide, with AI assistance.</td>
+            <td class="kind">Concept</td><td class="year">2025</td>
+          </tr>
+          <tr>
+            <td class="name"><a href="https://github.com/atterdag/ansible-lint-docker">ansible-lint-docker</a></td>
+            <td class="what">ansible-lint packaged as a container image, so playbooks can be linted without a local Python setup.</td>
+            <td class="kind">Dockerfile</td><td class="year">2025</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section aria-labelledby="infra">
+      <h2 id="infra"><span class="callout" aria-hidden="true">B</span>Infrastructure archive</h2>
+      <p class="section-note">Older work on application servers, directories and automation. Some of it still runs somewhere.</p>
+      <table class="parts">
+        <caption>Parts list, infrastructure archive</caption>
+        <thead><tr><th scope="col">Project</th><th scope="col">What it is</th><th scope="col">Built with</th></tr></thead>
+        <tbody>
+          <tr>
+            <td class="name"><a href="https://github.com/atterdag/ansible-websphere">ansible-websphere</a> <span class="fork">fork</span></td>
+            <td class="what">Ansible modules for IBM WebSphere Application Server.</td>
+            <td class="kind">Python</td>
+          </tr>
+          <tr>
+            <td class="name"><a href="https://github.com/atterdag/perfservmon">perfservmon</a> <span class="fork">fork</span></td>
+            <td class="what">Nagios plugin that monitors WebSphere through the PerfServlet.</td>
+            <td class="kind">Python</td>
+          </tr>
+          <tr>
+            <td class="name"><a href="https://github.com/atterdag/389ds">389ds</a> <span class="fork">fork</span></td>
+            <td class="what">389 Directory Server in Docker, with TLS.</td>
+            <td class="kind">Shell</td>
+          </tr>
+          <tr>
+            <td class="name"><a href="https://github.com/atterdag/ldapstuff">ldapstuff</a></td>
+            <td class="what">LDAP documents and examples.</td>
+            <td class="kind">Notes</td>
+          </tr>
+          <tr>
+            <td class="name"><a href="https://github.com/atterdag/dockerfiles">dockerfiles</a></td>
+            <td class="what">Container image definitions.</td>
+            <td class="kind">Docker</td>
+          </tr>
+          <tr>
+            <td class="name"><a href="https://github.com/atterdag/katacoda-scenarios">katacoda-scenarios</a></td>
+            <td class="what">Interactive training scenarios for Katacoda, which has since closed.</td>
+            <td class="kind">Markdown</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section aria-labelledby="games">
+      <h2 id="games"><span class="callout" aria-hidden="true">C</span>After hours</h2>
+      <p class="section-note">Game servers, mod packs and a chat bot.</p>
+      <table class="parts">
+        <caption>Parts list, after hours</caption>
+        <thead><tr><th scope="col">Project</th><th scope="col">What it is</th><th scope="col">Built with</th></tr></thead>
+        <tbody>
+          <tr>
+            <td class="name"><a href="https://github.com/atterdag/conanexiles-server-howto">conanexiles-server-howto</a></td>
+            <td class="what">A Conan Exiles dedicated server on Debian under Wine, written because the existing guides ignored security. Seven stars, the most on this sheet.</td>
+            <td class="kind">Shell</td>
+          </tr>
+          <tr>
+            <td class="name"><a href="https://github.com/atterdag/atterdag-wot-mods">atterdag-wot-mods</a></td>
+            <td class="what">A no-nonsense World of Tanks mod pack.</td>
+            <td class="kind">XVM config</td>
+          </tr>
+          <tr>
+            <td class="name"><a href="https://github.com/atterdag/aos-wot-mods">aos-wot-mods</a></td>
+            <td class="what">The same mod pack with AoS clan branding.</td>
+            <td class="kind">XVM config</td>
+          </tr>
+          <tr>
+            <td class="name"><a href="https://github.com/atterdag/wotstats">wotstats</a></td>
+            <td class="what">A prototype for World of Tanks statistics.</td>
+            <td class="kind">Perl, PostgreSQL</td>
+          </tr>
+          <tr>
+            <td class="name"><a href="https://github.com/atterdag/Discord-LLM-Chat-Bot-Minerat">Discord LLM chat bot</a> <span class="fork">fork</span></td>
+            <td class="what">A Discord bot that answers through a large language model.</td>
+            <td class="kind">Python</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <footer>
+      <p>Sheet 1 of 1</p>
+      <p>Revision 2026-12-01</p>
+      <p>Not to scale</p>
+    </footer>
+  </div>
+</main>
+</body>
 </html>
