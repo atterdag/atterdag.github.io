@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Documentation | Valdemar Lemche</title>
+<meta name="description" content="Step-by-step guides on WebSphere, directory servers, identity and Linux: five console installation guides to read or download as Markdown, and howtos from valdemar.lemche.net.">
+<meta name="color-scheme" content="light dark">
+<link rel="stylesheet" href="style.css">
+<style>
+  ul.guides { list-style: none; padding: 0; margin: .5rem 0 1.5rem; }
+  ul.guides li { padding: .55rem 0; border-bottom: 1px solid var(--rule); }
+  ul.guides li a.t { font-weight: 600; }
+  ul.guides .d { display: block; color: var(--muted); font-size: .93rem; }
+  ul.guides .y { color: var(--muted); font-size: .85rem; white-space: nowrap; }
+</style>
+</head>
+<body>
+<nav class="top"><a href="../">atterdag.github.io</a><a href="https://valdemar.lemche.net">Blog</a><a href="https://github.com/atterdag">GitHub</a></nav>
+<h1>Documentation</h1>
+<div class="note">Step-by-step guides from the WebSphere, directory and identity years, written between 2012 and 2018. Host names under example.com and passwords such as passw0rd in them are placeholders. IBM product names are trademarks of IBM Corp.; these are independent guides, not IBM documentation.</div>
+<h2 id="console">Console installation guides</h2>
+<p>Each guide is a web page and a Markdown file you can download.</p>
+<ul class="guides">
+  <li><a class="t" href="security-directory-server-6-3-1-console-installation.html">IBM Security Directory Server 6.3.1</a> <span class="y">· <a href="security-directory-server-6-3-1-console-installation.md" download>Markdown</a></span><span class="d">Console-only installation of a Directory Server instance on 64-bit Linux, with DB2, TLS keystores, replication and schema changes.</span></li>
+  <li><a class="t" href="db2-11-1-awse-console-installation.html">IBM DB2 11.1 AWSE</a> <span class="y">· <a href="db2-11-1-awse-console-installation.md" download>Markdown</a></span><span class="d">Console-only installation with high availability (HADR and Tivoli System Automation), SSL and native encryption.</span></li>
+  <li><a class="t" href="websphere-application-server-8-5-5-console-installation.html">IBM WebSphere Application Server 8.5.5</a> <span class="y">· <a href="websphere-application-server-8-5-5-console-installation.md" download>Markdown</a></span><span class="d">Console-only installation of a WebSphere cell, IBM HTTP Server and the WebSphere plug-in.</span></li>
+  <li><a class="t" href="websphere-portal-8-5-console-installation.html">IBM WebSphere Portal 8.5</a> <span class="y">· <a href="websphere-portal-8-5-console-installation.md" download>Markdown</a></span><span class="d">Console-only installation of a primary and an additional Portal node, with IBM HTTP Server.</span></li>
+  <li><a class="t" href="web-content-manager-8-5-console-installation.html">IBM Web Content Manager 8.5</a> <span class="y">· <a href="web-content-manager-8-5-console-installation.md" download>Markdown</a></span><span class="d">Console-only installation of a primary and an additional Web Content Manager node, with IBM HTTP Server.</span></li>
+</ul>
+<h2 id="blog">Howtos on the blog</h2>
+<p>These live on <a href="https://valdemar.lemche.net">valdemar.lemche.net</a>.</p>
+<h3>Web servers</h3>
+<ul class="guides">
+  <li><a class="t" href="https://valdemar.lemche.net/2015/04/lxc-installation-on-sles-11-sp3.html">LXC/IHS part 1: LXC installation on SLES 11 SP3</a> <span class="y">· 2015</span><span class="d">Run IBM HTTP Server in an LXC guest instead of on a server of its own: installing LXC.</span></li>
+  <li><a class="t" href="https://valdemar.lemche.net/2015/04/installing-ibm-http-server-85-in-lxc.html">LXC/IHS part 2: IBM HTTP Server 8.5 in an LXC guest</a> <span class="y">· 2015</span><span class="d">Install IBM HTTP Server 8.5 inside the guest.</span></li>
+  <li><a class="t" href="https://valdemar.lemche.net/2015/04/enable-https-for-ihs-adminserver.html">HTTPS for the IHS Administration Server</a> <span class="y">· 2015</span><span class="d">Secure the traffic between the deployment manager or node and the IHS Administration Server.</span></li>
+  <li><a class="t" href="https://valdemar.lemche.net/2013/04/websphere-plugin-plg-80-and-ibm-http.html">WebSphere Plugin 8.0 and IBM HTTP Server 8.0</a> <span class="y">· 2013</span><span class="d">What changed from 7.0: the installation wizards no longer configure the plug-in for you.</span></li>
+  <li><a class="t" href="https://valdemar.lemche.net/2012/10/optimizing-standard-ihs-configuration.html">Optimizing the standard IHS configuration</a> <span class="y">· 2012</span><span class="d">Experience from setting up IHS, and what to change in the standard configuration.</span></li>
+</ul>
+<h3>Certificates</h3>
+<ul class="guides">
+  <li><a class="t" href="https://valdemar.lemche.net/2012/10/create-keystores-using-gskit.html">Create keystores using GSKit</a> <span class="y">· 2012</span><span class="d">Create a CMS keystore for IHS or WebSEAL from the command line with gsk7cmd.</span></li>
+  <li><a class="t" href="https://valdemar.lemche.net/2012/06/mini-howto-create-you-own-ca-and-server.html">Create your own CA and server certificate</a> <span class="y">· 2012</span><span class="d">A short howto, written for Debian Etch.</span></li>
+</ul>
+<h3>Identity</h3>
+<ul class="guides">
+  <li><a class="t" href="https://valdemar.lemche.net/2014/01/tamwebseal-spnego-ssl-and-virtual-hosts.html">TAM/WebSEAL, SPNEGO, SSL and virtual hosts</a> <span class="y">· 2014</span><span class="d">Configure Tivoli Access Manager WebSEAL for SPNEGO, SSL and virtual hosts.</span></li>
+  <li><a class="t" href="https://valdemar.lemche.net/2012/10/spnego-with-dns-aliases.html">SPNEGO with DNS aliases</a> <span class="y">· 2012</span><span class="d">Single sign-on from Windows desktops to WebSphere Application Server when the service is reached through DNS aliases.</span></li>
+  <li><a class="t" href="https://valdemar.lemche.net/2015/03/installing-and-configuring-active.html">Active Directory 2012 R2 domain controller</a> <span class="y">· 2015</span><span class="d">Install and configure a domain controller with PowerShell.</span></li>
+  <li><a class="t" href="https://valdemar.lemche.net/2015/03/adding-clients-users-and-policies-to.html">Clients, users and policies in Active Directory</a> <span class="y">· 2015</span><span class="d">Add clients, users and group policies.</span></li>
+  <li><a class="t" href="https://valdemar.lemche.net/2015/03/installing-and-configuring-adfs-30.html">ADFS 3.0</a> <span class="y">· 2015</span><span class="d">Install and configure ADFS 3.0 with PowerShell.</span></li>
+  <li><a class="t" href="https://valdemar.lemche.net/2015/03/installing-and-configuring-web.html">Web Application Proxy (ADFS Proxy)</a> <span class="y">· 2015</span><span class="d">Install and configure the reverse proxy in the DMZ with PowerShell.</span></li>
+  <li><a class="t" href="https://valdemar.lemche.net/2015/03/adding-simplesaml-on-debianubuntu-as.html">SimpleSAML as an ADFS SAML service provider</a> <span class="y">· 2015</span><span class="d">Set up SimpleSAMLphp on Debian or Ubuntu as a service provider for ADFS.</span></li>
+</ul>
+<h3>Databases</h3>
+<ul class="guides">
+  <li><a class="t" href="https://valdemar.lemche.net/2012/09/database-migration-from-ibm-connections.html">IBM Connections 3.0.1 to 4.0 database migration</a> <span class="y">· 2012</span><span class="d">One end-to-end procedure for migrating and updating all the databases.</span></li>
+  <li><a class="t" href="https://valdemar.lemche.net/2012/09/db2-backup-scripts.html">DB2 backup scripts</a> <span class="y">· 2012</span><span class="d">Nightly database dumps, with a Windows batch and scheduled task setup.</span></li>
+</ul>
+<h3>Linux</h3>
+<ul class="guides">
+  <li><a class="t" href="https://valdemar.lemche.net/2014/03/typical-debian-stuff.html">Typical Debian stuff (updated for Jessie)</a> <span class="y">· 2014</span><span class="d">Advice for running Debian, including on VMware ESXi.</span></li>
+  <li><a class="t" href="https://valdemar.lemche.net/2012/06/linux-vserver-howto-deal-with-nating.html">Linux VServer with NAT firewalls and source-based routing</a> <span class="y">· 2012</span><span class="d">MASQUERADE versus SNAT, and how to route correctly behind a NAT firewall.</span></li>
+</ul>
+</body>
+</html>
