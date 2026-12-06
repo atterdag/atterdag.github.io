@@ -407,6 +407,22 @@
             <td class="kind">Docker</td>
           </tr>
           <tr>
+            <td class="name"><a href="https://github.com/atterdag/katacoda-scenarios">katacoda-scenarios</a></td>
+            <td class="what">Interactive training scenarios for Katacoda, which has since closed.</td>
+            <td class="kind">Markdown</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section aria-labelledby="guides">
+      <h2 id="guides"><span class="callout" aria-hidden="true">C</span>Guides</h2>
+      <p class="section-note">Step-by-step guides from the WebSphere, directory and identity years. The first five can be downloaded as Markdown. <a href="docs/">All guides on one page</a>.</p>
+      <table class="parts">
+        <caption>Parts list, console installation guides</caption>
+        <thead><tr><th scope="col">Guide</th><th scope="col">What it is</th><th scope="col">Format</th></tr></thead>
+        <tbody>
+          <tr>
             <td class="name"><a href="docs/security-directory-server-6-3-1-console-installation.html">IBM Security Directory Server 6.3.1</a></td>
             <td class="what">Console-only installation of a Directory Server instance on 64-bit Linux, with DB2, TLS keystores, replication and schema changes. <a href="docs/security-directory-server-6-3-1-console-installation.md">Markdown</a></td>
             <td class="kind">Guide</td>
@@ -431,17 +447,108 @@
             <td class="what">Console-only installation of a primary and an additional Web Content Manager node, with IBM HTTP Server. <a href="docs/web-content-manager-8-5-console-installation.md">Markdown</a></td>
             <td class="kind">Guide</td>
           </tr>
+        </tbody>
+      </table>
+      <table class="parts">
+        <caption>Parts list, howtos on the blog</caption>
+        <thead><tr><th scope="col">Guide</th><th scope="col">What it is</th><th scope="col">Topic</th><th scope="col">Written</th></tr></thead>
+        <tbody>
           <tr>
-            <td class="name"><a href="https://github.com/atterdag/katacoda-scenarios">katacoda-scenarios</a></td>
-            <td class="what">Interactive training scenarios for Katacoda, which has since closed.</td>
-            <td class="kind">Markdown</td>
+            <td class="name"><a href="https://valdemar.lemche.net/2015/04/lxc-installation-on-sles-11-sp3.html">LXC/IHS part 1: LXC installation on SLES 11 SP3</a></td>
+            <td class="what">Run IBM HTTP Server in an LXC guest instead of on a server of its own: installing LXC.</td>
+            <td class="kind">Web servers</td><td class="year">2015</td>
+          </tr>
+          <tr>
+            <td class="name"><a href="https://valdemar.lemche.net/2015/04/installing-ibm-http-server-85-in-lxc.html">LXC/IHS part 2: IBM HTTP Server 8.5 in an LXC guest</a></td>
+            <td class="what">Install IBM HTTP Server 8.5 inside the guest.</td>
+            <td class="kind">Web servers</td><td class="year">2015</td>
+          </tr>
+          <tr>
+            <td class="name"><a href="https://valdemar.lemche.net/2015/04/enable-https-for-ihs-adminserver.html">HTTPS for the IHS Administration Server</a></td>
+            <td class="what">Secure the traffic between the deployment manager or node and the IHS Administration Server.</td>
+            <td class="kind">Web servers</td><td class="year">2015</td>
+          </tr>
+          <tr>
+            <td class="name"><a href="https://valdemar.lemche.net/2013/04/websphere-plugin-plg-80-and-ibm-http.html">WebSphere Plugin 8.0 and IBM HTTP Server 8.0</a></td>
+            <td class="what">What changed from 7.0: the installation wizards no longer configure the plug-in for you.</td>
+            <td class="kind">Web servers</td><td class="year">2013</td>
+          </tr>
+          <tr>
+            <td class="name"><a href="https://valdemar.lemche.net/2012/10/optimizing-standard-ihs-configuration.html">Optimizing the standard IHS configuration</a></td>
+            <td class="what">Experience from setting up IHS, and what to change in the standard configuration.</td>
+            <td class="kind">Web servers</td><td class="year">2012</td>
+          </tr>
+          <tr>
+            <td class="name"><a href="https://valdemar.lemche.net/2012/10/create-keystores-using-gskit.html">Create keystores using GSKit</a></td>
+            <td class="what">Create a CMS keystore for IHS or WebSEAL from the command line with gsk7cmd.</td>
+            <td class="kind">Certificates</td><td class="year">2012</td>
+          </tr>
+          <tr>
+            <td class="name"><a href="https://valdemar.lemche.net/2012/06/mini-howto-create-you-own-ca-and-server.html">Create your own CA and server certificate</a></td>
+            <td class="what">A short howto, written for Debian Etch.</td>
+            <td class="kind">Certificates</td><td class="year">2012</td>
+          </tr>
+          <tr>
+            <td class="name"><a href="https://valdemar.lemche.net/2014/01/tamwebseal-spnego-ssl-and-virtual-hosts.html">TAM/WebSEAL, SPNEGO, SSL and virtual hosts</a></td>
+            <td class="what">Configure Tivoli Access Manager WebSEAL for SPNEGO, SSL and virtual hosts.</td>
+            <td class="kind">Identity</td><td class="year">2014</td>
+          </tr>
+          <tr>
+            <td class="name"><a href="https://valdemar.lemche.net/2012/10/spnego-with-dns-aliases.html">SPNEGO with DNS aliases</a></td>
+            <td class="what">Single sign-on from Windows desktops to WebSphere Application Server when the service is reached through DNS aliases.</td>
+            <td class="kind">Identity</td><td class="year">2012</td>
+          </tr>
+          <tr>
+            <td class="name"><a href="https://valdemar.lemche.net/2015/03/installing-and-configuring-active.html">Active Directory 2012 R2 domain controller</a></td>
+            <td class="what">Install and configure a domain controller with PowerShell.</td>
+            <td class="kind">Identity</td><td class="year">2015</td>
+          </tr>
+          <tr>
+            <td class="name"><a href="https://valdemar.lemche.net/2015/03/adding-clients-users-and-policies-to.html">Clients, users and policies in Active Directory</a></td>
+            <td class="what">Add clients, users and group policies.</td>
+            <td class="kind">Identity</td><td class="year">2015</td>
+          </tr>
+          <tr>
+            <td class="name"><a href="https://valdemar.lemche.net/2015/03/installing-and-configuring-adfs-30.html">ADFS 3.0</a></td>
+            <td class="what">Install and configure ADFS 3.0 with PowerShell.</td>
+            <td class="kind">Identity</td><td class="year">2015</td>
+          </tr>
+          <tr>
+            <td class="name"><a href="https://valdemar.lemche.net/2015/03/installing-and-configuring-web.html">Web Application Proxy (ADFS Proxy)</a></td>
+            <td class="what">Install and configure the reverse proxy in the DMZ with PowerShell.</td>
+            <td class="kind">Identity</td><td class="year">2015</td>
+          </tr>
+          <tr>
+            <td class="name"><a href="https://valdemar.lemche.net/2015/03/adding-simplesaml-on-debianubuntu-as.html">SimpleSAML as an ADFS SAML service provider</a></td>
+            <td class="what">Set up SimpleSAMLphp on Debian or Ubuntu as a service provider for ADFS.</td>
+            <td class="kind">Identity</td><td class="year">2015</td>
+          </tr>
+          <tr>
+            <td class="name"><a href="https://valdemar.lemche.net/2012/09/database-migration-from-ibm-connections.html">IBM Connections 3.0.1 to 4.0 database migration</a></td>
+            <td class="what">One end-to-end procedure for migrating and updating all the databases.</td>
+            <td class="kind">Databases</td><td class="year">2012</td>
+          </tr>
+          <tr>
+            <td class="name"><a href="https://valdemar.lemche.net/2012/09/db2-backup-scripts.html">DB2 backup scripts</a></td>
+            <td class="what">Nightly database dumps, with a Windows batch and scheduled task setup.</td>
+            <td class="kind">Databases</td><td class="year">2012</td>
+          </tr>
+          <tr>
+            <td class="name"><a href="https://valdemar.lemche.net/2014/03/typical-debian-stuff.html">Typical Debian stuff (updated for Jessie)</a></td>
+            <td class="what">Advice for running Debian, including on VMware ESXi.</td>
+            <td class="kind">Linux</td><td class="year">2014</td>
+          </tr>
+          <tr>
+            <td class="name"><a href="https://valdemar.lemche.net/2012/06/linux-vserver-howto-deal-with-nating.html">Linux VServer with NAT firewalls and source-based routing</a></td>
+            <td class="what">MASQUERADE versus SNAT, and how to route correctly behind a NAT firewall.</td>
+            <td class="kind">Linux</td><td class="year">2012</td>
           </tr>
         </tbody>
       </table>
     </section>
 
     <section aria-labelledby="games">
-      <h2 id="games"><span class="callout" aria-hidden="true">C</span>After hours</h2>
+      <h2 id="games"><span class="callout" aria-hidden="true">D</span>After hours</h2>
       <p class="section-note">Game servers, mod packs and a chat bot.</p>
       <table class="parts">
         <caption>Parts list, after hours</caption>
