@@ -1,0 +1,5608 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.13" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>IBM Security Directory Server 6.3.1 Console Installation for 64-bit</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<nav class="top"><a href="../">atterdag.github.io</a><a href="security-directory-server-6-3-1-console-installation.md" download>Download Markdown</a><a href="https://valdemar.lemche.net">Blog</a></nav>
+<div class="note">Written between 2014 and 2018 for SUSE Linux Enterprise Server. Host names under example.com and passwords such as passw0rd are placeholders. IBM, DB2, WebSphere and the other IBM product names are trademarks of IBM Corp.; this is an independent guide, not IBM documentation.</div>
+<header id="title-block-header">
+<h1 class="title">IBM Security Directory Server 6.3.1 Console Installation for 64-bit</h1>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#ibm-security-directory-server-6.3.1-console-installation-for-64-bit" id="toc-ibm-security-directory-server-6.3.1-console-installation-for-64-bit">IBM Security Directory Server 6.3.1 Console Installation for 64-bit</a></li>
+<li><a href="#environment-type-mark-with-x" id="toc-environment-type-mark-with-x">Environment Type (Mark with X):</a></li>
+<li><a href="#infrastructure-overview" id="toc-infrastructure-overview">Infrastructure Overview</a>
+<ul>
+<li><a href="#configuration-details" id="toc-configuration-details">Configuration Details</a>
+<ul>
+<li><a href="#users-and-groups" id="toc-users-and-groups">Users and groups:</a></li>
+</ul></li>
+<li><a href="#network-environment" id="toc-network-environment">Network Environment:</a>
+<ul>
+<li><a href="#nodes" id="toc-nodes">Nodes:</a></li>
+<li><a href="#domain-name-system" id="toc-domain-name-system">Domain Name System:</a></li>
+<li><a href="#networks" id="toc-networks">Networks:</a></li>
+</ul></li>
+<li><a href="#database-servers" id="toc-database-servers">Database Servers:</a>
+<ul>
+<li><a href="#db2" id="toc-db2">DB2:</a></li>
+<li><a href="#ldap" id="toc-ldap">LDAP</a></li>
+</ul></li>
+<li><a href="#websphere-application-server" id="toc-websphere-application-server">WebSphere Application Server</a>
+<ul>
+<li><a href="#was-administrative-console" id="toc-was-administrative-console">WAS Administrative Console</a></li>
+<li><a href="#clusters" id="toc-clusters">Clusters</a></li>
+<li><a href="#nodes-and-servers" id="toc-nodes-and-servers">Nodes and servers</a></li>
+<li><a href="#server-configurations" id="toc-server-configurations">Server configurations</a></li>
+<li><a href="#server-listening-ports" id="toc-server-listening-ports">Server listening ports</a></li>
+<li><a href="#security" id="toc-security">Security</a></li>
+<li><a href="#websphere-variables" id="toc-websphere-variables">WebSphere Variables</a></li>
+<li><a href="#ibm-websphere-portal-ibm-web-content-management" id="toc-ibm-websphere-portal-ibm-web-content-management">IBM WebSphere Portal / IBM Web Content Management</a></li>
+<li><a href="#mail" id="toc-mail">Mail</a></li>
+</ul></li>
+<li><a href="#ihs-source-keystores" id="toc-ihs-source-keystores">IHS source keystores</a>
+<ul>
+<li><a href="#sdsproxy-1.dmz.example.com" id="toc-sdsproxy-1.dmz.example.com">sdsproxy-1.dmz.example.com</a></li>
+<li><a href="#sdsproxy-2.dmz.example.com" id="toc-sdsproxy-2.dmz.example.com">sdsproxy-2.dmz.example.com</a></li>
+</ul></li>
+<li><a href="#ftp-server" id="toc-ftp-server">FTP Server</a></li>
+<li><a href="#nfs-servers" id="toc-nfs-servers">NFS Servers</a>
+<ul>
+<li><a href="#installation-files" id="toc-installation-files">Installation files</a></li>
+<li><a href="#other-files" id="toc-other-files">Other files</a></li>
+</ul></li>
+</ul></li>
+<li><a href="#installation-notes" id="toc-installation-notes">Installation notes</a>
+<ul>
+<li><a href="#prepare-installation-files" id="toc-prepare-installation-files">Prepare installation files</a></li>
+<li><a href="#installation-of-components" id="toc-installation-of-components">Installation of components</a>
+<ul>
+<li><a href="#os-preparation" id="toc-os-preparation">OS preparation</a></li>
+<li><a href="#installing-ibm-installation-manager" id="toc-installing-ibm-installation-manager">Installing IBM Installation Manager</a></li>
+<li><a href="#install-db2-enterprise-server-edition-9.7.0.6" id="toc-install-db2-enterprise-server-edition-9.7.0.6">Install DB2 Enterprise Server Edition 9.7.0.6</a></li>
+<li><a href="#install-global-security-kit-8.0.14.26" id="toc-install-global-security-kit-8.0.14.26">Install Global Security Kit 8.0.14.26</a></li>
+<li><a href="#install-ibm-java-development-kit-for-ibm-security-directory-server" id="toc-install-ibm-java-development-kit-for-ibm-security-directory-server">Install IBM Java Development Kit for IBM Security Directory Server</a></li>
+<li><a href="#install-ibm-security-directory-server-6.3.1.0" id="toc-install-ibm-security-directory-server-6.3.1.0">Install IBM Security Directory Server 6.3.1.0</a></li>
+</ul></li>
+<li><a href="#create-default-sds-instance" id="toc-create-default-sds-instance">Create default SDS instance</a>
+<ul>
+<li><a href="#enforce-ssha-256-password-security-algorithm" id="toc-enforce-ssha-256-password-security-algorithm">Enforce SSHA-256 password security algorithm</a></li>
+<li><a href="#create-sysv-scripts" id="toc-create-sysv-scripts">Create SysV scripts</a></li>
+<li><a href="#create-a-sample-directory" id="toc-create-a-sample-directory">Create a sample directory</a></li>
+<li><a href="#enable-ldaps" id="toc-enable-ldaps">Enable LDAPS</a></li>
+</ul></li>
+<li><a href="#configure-peer-to-peer-replication" id="toc-configure-peer-to-peer-replication">Configure peer to peer replication</a>
+<ul>
+<li><a href="#define-global-replication-configuration" id="toc-define-global-replication-configuration">Define global replication configuration</a></li>
+<li><a href="#create-replication-configuration-for-osample-suffix" id="toc-create-replication-configuration-for-osample-suffix">Create replication configuration for "o=sample" suffix</a></li>
+<li><a href="#create-replication-configuration-for-cnibmpolicies" id="toc-create-replication-configuration-for-cnibmpolicies">Create replication configuration for "cn=ibmpolicies"</a></li>
+<li><a href="#exportimport-dit-from-sdsm.example.com-to-sdss.example.com" id="toc-exportimport-dit-from-sdsm.example.com-to-sdss.example.com">Export/Import DIT from sdsm.example.com to sdss.example.com</a></li>
+<li><a href="#configure-edge-load-balancer" id="toc-configure-edge-load-balancer">Configure Edge Load Balancer</a></li>
+</ul></li>
+<li><a href="#install-and-configure-embedded-was-server-and-web-administration-tool" id="toc-install-and-configure-embedded-was-server-and-web-administration-tool">Install, and configure embedded WAS server, and Web Administration Tool</a>
+<ul>
+<li><a href="#installing-embedded-was-and-web-administration-tool" id="toc-installing-embedded-was-and-web-administration-tool">Installing embedded WAS, and Web Administration Tool</a></li>
+<li><a href="#starting-and-stopping-web-administration-application" id="toc-starting-and-stopping-web-administration-application">Starting, and stopping Web Administration application</a></li>
+<li><a href="#prepare-ssl-communication-with-ldap-servers" id="toc-prepare-ssl-communication-with-ldap-servers">Prepare SSL communication with LDAP servers</a></li>
+<li><a href="#managing-web-administration-tool" id="toc-managing-web-administration-tool">Managing Web Administration Tool</a></li>
+<li><a href="#create-sysv-script-for-ids-web-administration-tool" id="toc-create-sysv-script-for-ids-web-administration-tool">Create SysV script for IDS Web Administration Tool</a></li>
+</ul></li>
+</ul></li>
+<li><a href="#sds-performance-optimization" id="toc-sds-performance-optimization">SDS performance optimization</a>
+<ul>
+<li><a href="#super-duper-performance-tuning-script" id="toc-super-duper-performance-tuning-script">Super-duper performance tuning script</a></li>
+</ul></li>
+<li><a href="#backup-and-restore" id="toc-backup-and-restore">Backup, and restore</a>
+<ul>
+<li><a href="#setup-backup" id="toc-setup-backup">Setup backup</a></li>
+<li><a href="#how-to-restore" id="toc-how-to-restore">How to restore</a></li>
+</ul></li>
+<li><a href="#other-tips-tricks-and-best-practices" id="toc-other-tips-tricks-and-best-practices">Other tips, tricks, and best practices</a>
+<ul>
+<li><a href="#enable-log-rotation" id="toc-enable-log-rotation">Enable log rotation</a></li>
+<li><a href="#multi-threaded-replication" id="toc-multi-threaded-replication">Multi-threaded replication</a></li>
+<li><a href="#disable-anonymous-binds" id="toc-disable-anonymous-binds">Disable anonymous binds</a></li>
+<li><a href="#allow-binds-with-only-username" id="toc-allow-binds-with-only-username">Allow binds with only username</a></li>
+<li><a href="#group-membership-attribute" id="toc-group-membership-attribute">Group membership attribute</a>
+<ul>
+<li><a href="#how-to-configure-activate" id="toc-how-to-configure-activate">How to configure activate</a></li>
+</ul></li>
+<li><a href="#configuring-an-application-to-use-group-membership-attribute." id="toc-configuring-an-application-to-use-group-membership-attribute.">Configuring an application to use group membership attribute.</a></li>
+<li><a href="#setting-password-policies" id="toc-setting-password-policies">Setting password policies</a>
+<ul>
+<li><a href="#enable-password-policies" id="toc-enable-password-policies">Enable password policies</a></li>
+<li><a href="#global-policy" id="toc-global-policy">Global policy</a></li>
+<li><a href="#prevent-brute-force-attacks" id="toc-prevent-brute-force-attacks">Prevent brute-force attacks</a></li>
+<li><a href="#group-bound-policies" id="toc-group-bound-policies">Group bound policies</a></li>
+</ul></li>
+<li><a href="#restricting-access-using-access-control-lists" id="toc-restricting-access-using-access-control-lists">Restricting access using "Access Control Lists"</a></li>
+<li><a href="#enable-audit-logging" id="toc-enable-audit-logging">Enable audit logging</a></li>
+<li><a href="#enable-global-administration-group" id="toc-enable-global-administration-group">Enable Global Administration Group</a></li>
+<li><a href="#extending-schema" id="toc-extending-schema">Extending schema</a></li>
+</ul></li>
+<li><a href="#monitoring-and-troubleshooting" id="toc-monitoring-and-troubleshooting">Monitoring, and troubleshooting</a>
+<ul>
+<li><a href="#monitoring" id="toc-monitoring">Monitoring</a></li>
+<li><a href="#ldap-replication-troubleshooting" id="toc-ldap-replication-troubleshooting">LDAP replication troubleshooting</a>
+<ul>
+<li><a href="#fixing-single-threaded-replication-problems" id="toc-fixing-single-threaded-replication-problems">Fixing single threaded replication problems</a></li>
+<li><a href="#how-to-solve-a-typical-multi-threaded-replication-problem" id="toc-how-to-solve-a-typical-multi-threaded-replication-problem">How to solve a typical multi-threaded replication problem</a></li>
+<li><a href="#solving-different-dits" id="toc-solving-different-dits">Solving different DITs</a></li>
+</ul></li>
+</ul></li>
+<li><a href="#installing-plugins" id="toc-installing-plugins">Installing plugins</a>
+<ul>
+<li><a href="#tivoli-directory-server-plug-in-for-custom-password-policy-rules" id="toc-tivoli-directory-server-plug-in-for-custom-password-policy-rules">Tivoli Directory Server Plug-in for Custom Password Policy Rules</a></li>
+</ul></li>
+<li><a href="#updating-software-components" id="toc-updating-software-components">Updating software components</a>
+<ul>
+<li><a href="#scripts-used-during-updating-the-databases" id="toc-scripts-used-during-updating-the-databases">Scripts used during updating the databases</a></li>
+<li><a href="#updating-ibm-security-directory-server" id="toc-updating-ibm-security-directory-server">Updating IBM Security Directory Server</a>
+<ul>
+<li><a href="#extract-packages-for-fp-6.3.1.19" id="toc-extract-packages-for-fp-6.3.1.19">Extract packages for FP 6.3.1.19</a></li>
+<li><a href="#stop-everything" id="toc-stop-everything">Stop … everything</a></li>
+<li><a href="#update-packages" id="toc-update-packages">Update packages</a></li>
+<li><a href="#start-everything" id="toc-start-everything">Start … everything</a></li>
+<li><a href="#post-configuration" id="toc-post-configuration">Post configuration</a></li>
+<li><a href="#updating-embedded-was-server-and-web-administration-tool" id="toc-updating-embedded-was-server-and-web-administration-tool">Updating Embedded WAS server, and Web Administration Tool</a></li>
+</ul></li>
+</ul></li>
+<li><a href="#references" id="toc-references">References</a></li>
+</ul>
+</nav>
+<h1 id="ibm-security-directory-server-6.3.1-console-installation-for-64-bit">IBM Security Directory Server 6.3.1 Console Installation for 64-bit</h1>
+<p><em>Installing SDS on SUSE Linux Enterprise Server 11 using only commands</em></p>
+<p><em>*** Contact Valdemar Lemche &lt;valdemar@lemche.net&gt; for latest version ***</em></p>
+<h1 id="environment-type-mark-with-x">Environment Type (Mark with X):</h1>
+<table>
+<thead>
+<tr>
+<th><p>Production</p></th>
+<th><p>Testing</p></th>
+<th><p>Sandbox</p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td></td>
+<td></td>
+<td><p>X</p></td>
+</tr>
+</tbody>
+</table>
+<h1 id="infrastructure-overview">Infrastructure Overview</h1>
+<p><em>Fill out anything applicable, and add additional rows and tables if needed.</em></p>
+<h2 id="configuration-details">Configuration Details</h2>
+<h3 id="users-and-groups">Users and groups:</h3>
+<h4 id="general-user-informations">General User Informations</h4>
+<table>
+<thead>
+<tr>
+<th><p><strong>Purpose</strong></p></th>
+<th><p><strong>User name</strong></p></th>
+<th><p><strong>Password</strong></p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><p>WAS Server ID</p></td>
+<td><p>wasadmin</p></td>
+<td><p>passw0rd</p></td>
+</tr>
+<tr>
+<td><p>Portal Administrator</p></td>
+<td><p>wpsadmin</p></td>
+<td><p>passw0rd</p></td>
+</tr>
+<tr>
+<td><p>Kerberos SPN user</p></td>
+<td><p>krb_wp85@EXAMPLE.LOCAL</p></td>
+<td><p>passw0rd</p></td>
+</tr>
+<tr>
+<td><p>WAS Super user</p></td>
+<td><p>iscadmin</p></td>
+<td><p>passw0rd</p></td>
+</tr>
+<tr>
+<td><p>WAS runtime user</p></td>
+<td><p>was</p></td>
+<td><p><em>[none]</em></p></td>
+</tr>
+<tr>
+<td><p>IHS runtime user</p></td>
+<td><p>ihs</p></td>
+<td><p><em>[none]</em></p></td>
+</tr>
+</tbody>
+</table>
+<h4 id="general-group-informations">General Group Informations</h4>
+<table>
+<thead>
+<tr>
+<th><p><strong>Purpose</strong></p></th>
+<th><p><strong>Group name</strong></p></th>
+<th><p><strong>Members</strong></p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><p>WAS Adminstrators</p></td>
+<td><p>wasadmins</p></td>
+<td><p>dilbert</p></td>
+</tr>
+<tr>
+<td><p>Portal Administrators</p></td>
+<td><p>wpsadmins</p></td>
+<td><p>wasadmins</p></td>
+</tr>
+<tr>
+<td><p>WAS runtime group</p></td>
+<td><p>was</p></td>
+<td><p>was</p></td>
+</tr>
+<tr>
+<td><p>IHS runtime group</p></td>
+<td><p>ihs</p></td>
+<td><p>ihs</p></td>
+</tr>
+</tbody>
+</table>
+<h2 id="network-environment">Network Environment:</h2>
+<h3 id="nodes">Nodes:</h3>
+<table>
+<thead>
+<tr>
+<th><p><strong>Purpose</strong></p></th>
+<th><p><strong>FQDN</strong></p></th>
+<th><p><strong>Aliases</strong></p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><p>Primary Portal Server and deployment manager</p></td>
+<td><p>sdsm.example.com</p></td>
+<td></td>
+</tr>
+<tr>
+<td><p>Additional Portal Server</p></td>
+<td><p>sdss.example.com</p></td>
+<td></td>
+</tr>
+<tr>
+<td><p>Web Frontend</p></td>
+<td><p>sdsproxy-1.dmz.example.com</p></td>
+<td></td>
+</tr>
+<tr>
+<td><p>Web Frontend</p></td>
+<td><p>sdsproxy-2.dmz.example.com</p></td>
+<td></td>
+</tr>
+<tr>
+<td><p>Load Balancer</p></td>
+<td><p>edge85-1.example.com</p></td>
+<td></td>
+</tr>
+<tr>
+<td><p>Load Balancer</p></td>
+<td><p>edge85-2.example.com</p></td>
+<td></td>
+</tr>
+<tr>
+<td><p>Edge Cluster IP</p></td>
+<td><p>ldap.example.com</p></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h3 id="domain-name-system">Domain Name System:</h3>
+<table>
+<thead>
+<tr>
+<th><p>DNS server 1:</p></th>
+<th><p>172.16.226.20</p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><p>DNS server 2:</p></td>
+<td></td>
+</tr>
+<tr>
+<td><p>Domain name:</p></td>
+<td><p>example.com</p></td>
+</tr>
+<tr>
+<td><p>Domain search list:</p></td>
+<td><p>example.com</p></td>
+</tr>
+</tbody>
+</table>
+<h3 id="networks">Networks:</h3>
+<table>
+<thead>
+<tr>
+<th><p><strong>Purpose</strong></p></th>
+<th><p><strong>Public Interface</strong></p></th>
+<th><p><strong>Heartbeat Interface</strong></p></th>
+<th><p><strong>Backup Interface</strong></p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><p>Network Address:</p></td>
+<td><p>172.16.226.0</p></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><p>Netmask:</p></td>
+<td><p>255.255.255.0</p></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><p>Gateway:</p></td>
+<td><p>172.16.226.254</p></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><p>ldap</p></td>
+<td><p>172.16.226.5</p></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><p>sdsm</p></td>
+<td><p>172.16.226.10</p></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><p>sdss</p></td>
+<td><p>172.16.226.11</p></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><p>sdsproxy-1</p></td>
+<td><p>172.16.226.31</p></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><p>sdsproxy-2</p></td>
+<td><p>172.16.226.32</p></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><p>edge85-1</p></td>
+<td><p>172.16.226.55</p></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><p>edge85-2</p></td>
+<td><p>172.16.226.56</p></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2 id="database-servers">Database Servers:</h2>
+<h3 id="db2">DB2:</h3>
+<table>
+<thead>
+<tr>
+<th><p><strong>Host name:</strong></p></th>
+<th><p>db2.example.com</p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><p><strong>Port:</strong></p></td>
+<td><p>50001</p></td>
+</tr>
+<tr>
+<td><p><strong>Server Instance username:</strong></p></td>
+<td><p>db2inst1</p></td>
+</tr>
+<tr>
+<td><p><strong>Server Instance password:</strong></p></td>
+<td><p>passw0rd</p></td>
+</tr>
+<tr>
+<td><p><strong>Client Instance:</strong></p></td>
+<td><p>N/A</p></td>
+</tr>
+<tr>
+<td><p><strong>Client Instance user:</strong></p></td>
+<td><p>N/A</p></td>
+</tr>
+<tr>
+<td><p><strong>Client Instance user home directory:</strong></p></td>
+<td><p>N/A</p></td>
+</tr>
+<tr>
+<td><p><strong>JDBC String:</strong></p></td>
+<td><p>jdbc:db2://db2.example.com:50001/WP85DB:returnAlias=0;</p></td>
+</tr>
+<tr>
+<td><p><strong>JDBC driver class path:</strong></p></td>
+<td><p>/opt/ibm/db2/V10.5/java/db2jcc4.jar:/opt/ibm/db2/V10.5/java/db2jcc_license_cu.jar</p></td>
+</tr>
+<tr>
+<td><p><strong>JDBC java class:</strong></p></td>
+<td><p>com.ibm.db2.jcc.DB2Driver</p></td>
+</tr>
+<tr>
+<td><p><strong>JDBC provider name:</strong></p></td>
+<td><p>wpdbJDBC_db2</p></td>
+</tr>
+<tr>
+<td><p><strong>DB Configuration username:</strong></p></td>
+<td><p>db2usr1</p></td>
+</tr>
+<tr>
+<td><p><strong>DB Configuration password:</strong></p></td>
+<td><p>passw0rd</p></td>
+</tr>
+</tbody>
+</table>
+<h4 id="databases">Databases:</h4>
+<table>
+<thead>
+<tr>
+<th><p><strong>Datasource:</strong></p></th>
+<th><p><strong>Database:</strong></p></th>
+<th><p><strong>Schema:</strong></p></th>
+<th><p><strong>User:</strong></p></th>
+<th><p><strong>Password:</strong></p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><p>wpdbDS</p></td>
+<td><p>WP85DB</p></td>
+<td><p>FDBKDB</p></td>
+<td><p>db2run1</p></td>
+<td><p>passw0rd</p></td>
+</tr>
+</tbody>
+</table>
+<h3 id="ldap">LDAP</h3>
+<table>
+<thead>
+<tr>
+<th><p><strong>LDAP host name:</strong></p></th>
+<th><p>ldap.example.com</p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><p><strong>LDAP port:</strong></p></td>
+<td><p>636</p></td>
+</tr>
+<tr>
+<td><p><strong>LDAP Type</strong></p></td>
+<td><p>IDS</p></td>
+</tr>
+<tr>
+<td><p><strong>BaseDN:</strong></p></td>
+<td><p>o=example</p></td>
+</tr>
+<tr>
+<td><p><strong>Bind DN:</strong></p></td>
+<td><p>uid=wpsbind,ou=users,o=example</p></td>
+</tr>
+<tr>
+<td><p><strong>Bind DN Password:</strong></p></td>
+<td><p>passw0rd</p></td>
+</tr>
+<tr>
+<td><p><strong>User Filter:</strong></p></td>
+<td><p>(objectclass=inetOrgPerson)</p></td>
+</tr>
+<tr>
+<td><p><strong>Group Filter:</strong></p></td>
+<td><p>(objectclass=groupOfNames)</p></td>
+</tr>
+<tr>
+<td><p><strong>WAS login attribute:</strong></p></td>
+<td><p>uid</p></td>
+</tr>
+<tr>
+<td><p><strong>WAS group member attribute:</strong></p></td>
+<td><p>member</p></td>
+</tr>
+<tr>
+<td><p><strong>WAS group member scope:</strong></p></td>
+<td><p>nested</p></td>
+</tr>
+<tr>
+<td><p><strong>WAS group membership attribute:</strong></p></td>
+<td><p>ibm-allGroups</p></td>
+</tr>
+<tr>
+<td><p><strong>WAS group membership scope:</strong></p></td>
+<td><p>nested</p></td>
+</tr>
+</tbody>
+</table>
+<h2 id="websphere-application-server">WebSphere Application Server</h2>
+<h3 id="was-administrative-console">WAS Administrative Console</h3>
+<table>
+<thead>
+<tr>
+<th><p><strong>URL:</strong></p></th>
+<th><p>http://sdsm.example.com:9060/admin</p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><p><strong>User account repository</strong></p></td>
+<td><p>Federated repository</p></td>
+</tr>
+<tr>
+<td><p><strong>Cell name:</strong></p></td>
+<td><p>sdsmCell01</p></td>
+</tr>
+</tbody>
+</table>
+<h3 id="clusters">Clusters</h3>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th><p><strong>Name</strong></p></th>
+<th><p><strong>Members</strong></p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><p>PortalCluster</p></td>
+<td><p>sdsmNode01/WebSphere_Portal</p>
+<p>sdssNode01/WebSphere_Portal</p></td>
+</tr>
+</tbody>
+</table>
+<h3 id="nodes-and-servers">Nodes and servers</h3>
+<table>
+<thead>
+<tr>
+<th><p><strong>Server</strong></p></th>
+<th><p><strong>Node</strong></p></th>
+<th><p><strong>WAS Server</strong></p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><p>sdsm.example.com</p></td>
+<td><p>sdsmCellManager01</p></td>
+<td><p>dmgr</p></td>
+</tr>
+<tr>
+<td><p>sdsm.example.com</p></td>
+<td><p>sdsmNode01</p></td>
+<td><p>nodeagent</p></td>
+</tr>
+<tr>
+<td><p>sdsm.example.com</p></td>
+<td><p>sdsmNode01</p></td>
+<td><p>WebSphere_Portal</p></td>
+</tr>
+<tr>
+<td><p>sdss.example.com</p></td>
+<td><p>sdssNode01</p></td>
+<td><p>nodeagent</p></td>
+</tr>
+<tr>
+<td><p>sdss.example.com</p></td>
+<td><p>sdssNode01</p></td>
+<td><p>WebSphere_Portal</p></td>
+</tr>
+</tbody>
+</table>
+<h3 id="server-configurations">Server configurations</h3>
+<h4 id="sdsmcellmanager01dmgr">sdsmCellManager01/dmgr</h4>
+<table>
+<thead>
+<tr>
+<th><p><strong>Setting</strong></p></th>
+<th><p><strong>Value</strong></p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><p>Heap size (min/max):</p></td>
+<td></td>
+</tr>
+<tr>
+<td><p>Classpath:</p></td>
+<td></td>
+</tr>
+<tr>
+<td><p>Generic JVM arguments:</p></td>
+<td></td>
+</tr>
+<tr>
+<td><p>Run As User:</p></td>
+<td><p>was</p></td>
+</tr>
+<tr>
+<td><p>Run As Group:</p></td>
+<td><p>was</p></td>
+</tr>
+<tr>
+<td><p>Umask</p></td>
+<td><p>0022</p></td>
+</tr>
+</tbody>
+</table>
+<h4 id="sdsmnode01nodeagent">sdsmNode01/nodeagent</h4>
+<table>
+<thead>
+<tr>
+<th><p><strong>Setting</strong></p></th>
+<th><p><strong>Value</strong></p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><p>Heap size (min/max):</p></td>
+<td></td>
+</tr>
+<tr>
+<td><p>Classpath:</p></td>
+<td></td>
+</tr>
+<tr>
+<td><p>Generic JVM arguments:</p></td>
+<td></td>
+</tr>
+<tr>
+<td><p>Run As User:</p></td>
+<td><p>was</p></td>
+</tr>
+<tr>
+<td><p>Run As Group:</p></td>
+<td><p>was</p></td>
+</tr>
+<tr>
+<td><p>Umask</p></td>
+<td><p>0022</p></td>
+</tr>
+</tbody>
+</table>
+<h4 id="sdsmnode01websphere_portal">sdsmNode01/WebSphere_Portal</h4>
+<table>
+<thead>
+<tr>
+<th><p><strong>Setting</strong></p></th>
+<th><p><strong>Value</strong></p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><p>Heap size (min/max):</p></td>
+<td></td>
+</tr>
+<tr>
+<td><p>Classpath:</p></td>
+<td></td>
+</tr>
+<tr>
+<td><p>Generic JVM arguments:</p></td>
+<td></td>
+</tr>
+<tr>
+<td><p>Run As User:</p></td>
+<td><p>was</p></td>
+</tr>
+<tr>
+<td><p>Run As Group:</p></td>
+<td><p>was</p></td>
+</tr>
+<tr>
+<td><p>Umask</p></td>
+<td><p>0022</p></td>
+</tr>
+</tbody>
+</table>
+<h4 id="sdssnode01nodeagent">sdssNode01/nodeagent</h4>
+<table>
+<thead>
+<tr>
+<th><p><strong>Setting</strong></p></th>
+<th><p><strong>Value</strong></p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><p>Heap size (min/max):</p></td>
+<td></td>
+</tr>
+<tr>
+<td><p>Classpath:</p></td>
+<td></td>
+</tr>
+<tr>
+<td><p>Generic JVM arguments:</p></td>
+<td></td>
+</tr>
+<tr>
+<td><p>Run As User:</p></td>
+<td><p>was</p></td>
+</tr>
+<tr>
+<td><p>Run As Group:</p></td>
+<td><p>was</p></td>
+</tr>
+<tr>
+<td><p>Umask</p></td>
+<td><p>0022</p></td>
+</tr>
+</tbody>
+</table>
+<h4 id="sdssnode01websphere_portal">sdssNode01/WebSphere_Portal</h4>
+<table>
+<thead>
+<tr>
+<th><p><strong>Setting</strong></p></th>
+<th><p><strong>Value</strong></p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><p>Heap size (min/max):</p></td>
+<td></td>
+</tr>
+<tr>
+<td><p>Classpath:</p></td>
+<td></td>
+</tr>
+<tr>
+<td><p>Generic JVM arguments:</p></td>
+<td></td>
+</tr>
+<tr>
+<td><p>Run As User:</p></td>
+<td><p>was</p></td>
+</tr>
+<tr>
+<td><p>Run As Group:</p></td>
+<td><p>was</p></td>
+</tr>
+<tr>
+<td><p>Umask</p></td>
+<td><p>0022</p></td>
+</tr>
+</tbody>
+</table>
+<h3 id="server-listening-ports">Server listening ports</h3>
+<h4 id="sdsmcellmanager01dmgr-1">sdsmCellManager01/dmgr</h4>
+<table>
+<thead>
+<tr>
+<th><p><strong>Port Name</strong></p></th>
+<th><p><strong>Port</strong></p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><p>CELL_DISCOVERY_ADDRESS</p></td>
+<td><p>7277</p></td>
+</tr>
+<tr>
+<td><p>BOOTSTRAP_ADDRESS</p></td>
+<td><p>9809</p></td>
+</tr>
+<tr>
+<td><p>IPC_CONNECTOR_ADDRESS</p></td>
+<td><p>9632</p></td>
+</tr>
+<tr>
+<td><p>SOAP_CONNECTOR_ADDRESS</p></td>
+<td><p>8879</p></td>
+</tr>
+<tr>
+<td><p>ORB_LISTENER_ADDRESS</p></td>
+<td><p>9100</p></td>
+</tr>
+<tr>
+<td><p>SAS_SSL_SERVERAUTH_LISTENER_ADDRESS</p></td>
+<td><p>9401</p></td>
+</tr>
+<tr>
+<td><p>CSIV2_SSL_MUTUALAUTH_LISTENER_ADDRESS</p></td>
+<td><p>9402</p></td>
+</tr>
+<tr>
+<td><p>CSIV2_SSL_SERVERAUTH_LISTENER_ADDRESS</p></td>
+<td><p>9403</p></td>
+</tr>
+<tr>
+<td><p>WC_adminhost</p></td>
+<td><p>9060</p></td>
+</tr>
+<tr>
+<td><p>WC_adminhost_secure</p></td>
+<td><p>9043</p></td>
+</tr>
+<tr>
+<td><p>DCS_UNICAST_ADDRESS</p></td>
+<td><p>9352</p></td>
+</tr>
+<tr>
+<td><p>XDAGENT_PORT</p></td>
+<td><p>7060</p></td>
+</tr>
+<tr>
+<td><p>OVERLAY_UDP_LISTENER_ADDRESS</p></td>
+<td><p>7060</p></td>
+</tr>
+<tr>
+<td><p>OVERLAY_TCP_LISTENER_ADDRESS</p></td>
+<td><p>11006</p></td>
+</tr>
+<tr>
+<td><p>DataPowerMgr_inbound_secure</p></td>
+<td><p>5555</p></td>
+</tr>
+<tr>
+<td><p>STATUS_LISTENER_ADDRESS</p></td>
+<td><p>9420</p></td>
+</tr>
+</tbody>
+</table>
+<h4 id="sdsmnode01nodeagent-1">sdsmNode01/nodeagent</h4>
+<table>
+<thead>
+<tr>
+<th><p><strong>Port Name</strong></p></th>
+<th><p><strong>Port</strong></p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><p>BOOTSTRAP_ADDRESS</p></td>
+<td><p>2809</p></td>
+</tr>
+<tr>
+<td><p>ORB_LISTENER_ADDRESS</p></td>
+<td><p>9900</p></td>
+</tr>
+<tr>
+<td><p>CSIV2_SSL_MUTUALAUTH_LISTENER_ADDRESS</p></td>
+<td><p>9202</p></td>
+</tr>
+<tr>
+<td><p>CSIV2_SSL_SERVERAUTH_LISTENER_ADDRESS</p></td>
+<td><p>9201</p></td>
+</tr>
+<tr>
+<td><p>DCS_UNICAST_ADDRESS</p></td>
+<td><p>9353</p></td>
+</tr>
+<tr>
+<td><p>NODE_DISCOVERY_ADDRESS</p></td>
+<td><p>7272</p></td>
+</tr>
+<tr>
+<td><p>NODE_IPV6_MULTICAST_DISCOVERY_ADDRESS</p></td>
+<td><p>5001</p></td>
+</tr>
+<tr>
+<td><p>NODE_MULTICAST_DISCOVERY_ADDRESS</p></td>
+<td><p>5000</p></td>
+</tr>
+<tr>
+<td><p>SAS_SSL_SERVERAUTH_LISTENER_ADDRESS</p></td>
+<td><p>9901</p></td>
+</tr>
+<tr>
+<td><p>SOAP_CONNECTOR_ADDRESS</p></td>
+<td><p>8878</p></td>
+</tr>
+<tr>
+<td><p>IPC_CONNECTOR_ADDRESS</p></td>
+<td><p>9629</p></td>
+</tr>
+<tr>
+<td><p>XDAGENT_PORT</p></td>
+<td><p>7062</p></td>
+</tr>
+<tr>
+<td><p>OVERLAY_TCP_LISTENER_ADDRESS</p></td>
+<td><p>11004</p></td>
+</tr>
+<tr>
+<td><p>OVERLAY_UDP_LISTENER_ADDRESS</p></td>
+<td><p>11003</p></td>
+</tr>
+</tbody>
+</table>
+<h4 id="sdsmnode01websphere_portal-1">sdsmNode01/WebSphere_Portal</h4>
+<table>
+<thead>
+<tr>
+<th><p><strong>Port Name</strong></p></th>
+<th><p><strong>Port</strong></p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><p>BOOTSTRAP_ADDRESS</p></td>
+<td><p>10032</p></td>
+</tr>
+<tr>
+<td><p>SOAP_CONNECTOR_ADDRESS</p></td>
+<td><p>10033</p></td>
+</tr>
+<tr>
+<td><p>ORB_LISTENER_ADDRESS</p></td>
+<td><p>10034</p></td>
+</tr>
+<tr>
+<td><p>SAS_SSL_SERVERAUTH_LISTENER_ADDRESS</p></td>
+<td><p>10035</p></td>
+</tr>
+<tr>
+<td><p>CSIV2_SSL_SERVERAUTH_LISTENER_ADDRESS</p></td>
+<td><p>10036</p></td>
+</tr>
+<tr>
+<td><p>CSIV2_SSL_MUTUALAUTH_LISTENER_ADDRESS</p></td>
+<td><p>10037</p></td>
+</tr>
+<tr>
+<td><p>WC_adminhost</p></td>
+<td><p>10038</p></td>
+</tr>
+<tr>
+<td><p>WC_defaulthost</p></td>
+<td><p>10039</p></td>
+</tr>
+<tr>
+<td><p>DCS_UNICAST_ADDRESS</p></td>
+<td><p>10040</p></td>
+</tr>
+<tr>
+<td><p>WC_adminhost_secure</p></td>
+<td><p>10041</p></td>
+</tr>
+<tr>
+<td><p>WC_defaulthost_secure</p></td>
+<td><p>10042</p></td>
+</tr>
+<tr>
+<td><p>SIP_DEFAULTHOST</p></td>
+<td><p>10043</p></td>
+</tr>
+<tr>
+<td><p>SIP_DEFAULTHOST_SECURE</p></td>
+<td><p>10044</p></td>
+</tr>
+<tr>
+<td><p>OVERLAY_UDP_LISTENER_ADDRESS</p></td>
+<td><p>10045</p></td>
+</tr>
+<tr>
+<td><p>OVERLAY_TCP_LISTENER_ADDRESS</p></td>
+<td><p>10046</p></td>
+</tr>
+<tr>
+<td><p>IPC_CONNECTOR_ADDRESS</p></td>
+<td><p>10047</p></td>
+</tr>
+<tr>
+<td><p>SIB_ENDPOINT_ADDRESS</p></td>
+<td><p>10048</p></td>
+</tr>
+<tr>
+<td><p>SIB_ENDPOINT_SECURE_ADDRESS</p></td>
+<td><p>10049</p></td>
+</tr>
+<tr>
+<td><p>SIB_MQ_ENDPOINT_ADDRESS</p></td>
+<td><p>10050</p></td>
+</tr>
+<tr>
+<td><p>SIB_MQ_ENDPOINT_SECURE_ADDRESS</p></td>
+<td><p>10051</p></td>
+</tr>
+</tbody>
+</table>
+<h4 id="sdssnode01nodeagent-1">sdssNode01/nodeagent</h4>
+<table>
+<thead>
+<tr>
+<th><p><strong>Port Name</strong></p></th>
+<th><p><strong>Port</strong></p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><p>BOOTSTRAP_ADDRESS</p></td>
+<td><p>2809</p></td>
+</tr>
+<tr>
+<td><p>ORB_LISTENER_ADDRESS</p></td>
+<td><p>9900</p></td>
+</tr>
+<tr>
+<td><p>CSIV2_SSL_MUTUALAUTH_LISTENER_ADDRESS</p></td>
+<td><p>9202</p></td>
+</tr>
+<tr>
+<td><p>CSIV2_SSL_SERVERAUTH_LISTENER_ADDRESS</p></td>
+<td><p>9201</p></td>
+</tr>
+<tr>
+<td><p>DCS_UNICAST_ADDRESS</p></td>
+<td><p>9353</p></td>
+</tr>
+<tr>
+<td><p>NODE_DISCOVERY_ADDRESS</p></td>
+<td><p>7272</p></td>
+</tr>
+<tr>
+<td><p>NODE_IPV6_MULTICAST_DISCOVERY_ADDRESS</p></td>
+<td><p>5001</p></td>
+</tr>
+<tr>
+<td><p>NODE_MULTICAST_DISCOVERY_ADDRESS</p></td>
+<td><p>5000</p></td>
+</tr>
+<tr>
+<td><p>SAS_SSL_SERVERAUTH_LISTENER_ADDRESS</p></td>
+<td><p>9901</p></td>
+</tr>
+<tr>
+<td><p>SOAP_CONNECTOR_ADDRESS</p></td>
+<td><p>8878</p></td>
+</tr>
+<tr>
+<td><p>IPC_CONNECTOR_ADDRESS</p></td>
+<td><p>9629</p></td>
+</tr>
+<tr>
+<td><p>XDAGENT_PORT</p></td>
+<td><p>7062</p></td>
+</tr>
+<tr>
+<td><p>OVERLAY_TCP_LISTENER_ADDRESS</p></td>
+<td><p>11004</p></td>
+</tr>
+<tr>
+<td><p>OVERLAY_UDP_LISTENER_ADDRESS</p></td>
+<td><p>11003</p></td>
+</tr>
+</tbody>
+</table>
+<h4 id="sdssnode01websphere_portal-1">sdssNode01/WebSphere_Portal</h4>
+<table>
+<thead>
+<tr>
+<th><p><strong>Port Name</strong></p></th>
+<th><p><strong>Port</strong></p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><p>BOOTSTRAP_ADDRESS</p></td>
+<td><p>10052</p></td>
+</tr>
+<tr>
+<td><p>SOAP_CONNECTOR_ADDRESS</p></td>
+<td><p>10053</p></td>
+</tr>
+<tr>
+<td><p>ORB_LISTENER_ADDRESS</p></td>
+<td><p>10054</p></td>
+</tr>
+<tr>
+<td><p>SAS_SSL_SERVERAUTH_LISTENER_ADDRESS</p></td>
+<td><p>10055</p></td>
+</tr>
+<tr>
+<td><p>CSIV2_SSL_SERVERAUTH_LISTENER_ADDRESS</p></td>
+<td><p>10056</p></td>
+</tr>
+<tr>
+<td><p>CSIV2_SSL_MUTUALAUTH_LISTENER_ADDRESS</p></td>
+<td><p>10057</p></td>
+</tr>
+<tr>
+<td><p>WC_adminhost</p></td>
+<td><p>10058</p></td>
+</tr>
+<tr>
+<td><p>WC_defaulthost</p></td>
+<td><p>10059</p></td>
+</tr>
+<tr>
+<td><p>DCS_UNICAST_ADDRESS</p></td>
+<td><p>10060</p></td>
+</tr>
+<tr>
+<td><p>WC_adminhost_secure</p></td>
+<td><p>10061</p></td>
+</tr>
+<tr>
+<td><p>WC_defaulthost_secure</p></td>
+<td><p>10062</p></td>
+</tr>
+<tr>
+<td><p>SIP_DEFAULTHOST</p></td>
+<td><p>10063</p></td>
+</tr>
+<tr>
+<td><p>SIP_DEFAULTHOST_SECURE</p></td>
+<td><p>10064</p></td>
+</tr>
+<tr>
+<td><p>OVERLAY_UDP_LISTENER_ADDRESS</p></td>
+<td><p>10065</p></td>
+</tr>
+<tr>
+<td><p>OVERLAY_TCP_LISTENER_ADDRESS</p></td>
+<td><p>10066</p></td>
+</tr>
+<tr>
+<td><p>IPC_CONNECTOR_ADDRESS</p></td>
+<td><p>10067</p></td>
+</tr>
+<tr>
+<td><p>SIB_ENDPOINT_ADDRESS</p></td>
+<td><p>10068</p></td>
+</tr>
+<tr>
+<td><p>SIB_ENDPOINT_SECURE_ADDRESS</p></td>
+<td><p>10069</p></td>
+</tr>
+<tr>
+<td><p>SIB_MQ_ENDPOINT_ADDRESS</p></td>
+<td><p>10070</p></td>
+</tr>
+<tr>
+<td><p>SIB_MQ_ENDPOINT_SECURE_ADDRESS</p></td>
+<td><p>10071</p></td>
+</tr>
+</tbody>
+</table>
+<h3 id="security">Security</h3>
+<h4 id="ltpa-nb-ltpa-cookie-names-are-case-sensitive">LTPA (NB: LTPA cookie names are case sensitive):</h4>
+<table>
+<thead>
+<tr>
+<th><p><strong>Key location:</strong></p></th>
+<th><p>/net/main/srv/common-setup/ltpa/example-ltpa.key</p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><p><strong>Key password:</strong></p></td>
+<td><p>passw0rd</p></td>
+</tr>
+<tr>
+<td><p><strong>Domain:</strong></p></td>
+<td><p>.example.com</p></td>
+</tr>
+<tr>
+<td><p><strong>Interoperability mode:</strong></p></td>
+<td><p>On</p></td>
+</tr>
+<tr>
+<td><p><strong>LTPA V1 cookie name:</strong></p></td>
+<td><p>LtpaToken</p></td>
+</tr>
+<tr>
+<td><p><strong>LTPA V2 cookie name:</strong></p></td>
+<td><p>LtpaToken2</p></td>
+</tr>
+</tbody>
+</table>
+<h4 id="spnego">SPNEGO</h4>
+<table>
+<thead>
+<tr>
+<th><p><strong>User account DN:</strong></p></th>
+<th><p>cn=krb_wp85,ou=Service Accounts,dc=example,dc=local</p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><p><strong>User account password:</strong></p></td>
+<td><p>passw0rd</p></td>
+</tr>
+<tr>
+<td><p><strong>Dynamically update SPNEGO:</strong></p></td>
+<td><p>true</p></td>
+</tr>
+<tr>
+<td><p><strong>Enable SPNEGO:</strong></p></td>
+<td><p>true</p></td>
+</tr>
+<tr>
+<td><p><strong>Allow fall back to application authentication mechanism:</strong></p></td>
+<td><p>true</p></td>
+</tr>
+<tr>
+<td><p><strong>Keytab file:</strong></p></td>
+<td><p>/opt/IBM/WebSphere/spnego/krb_wp85.keytab</p></td>
+</tr>
+<tr>
+<td><p><strong>Kerberos configuration file:</strong></p></td>
+<td><p>/opt/IBM/WebSphere/spnego/krb5.conf</p></td>
+</tr>
+<tr>
+<td><p><strong>Service principal name:</strong></p></td>
+<td><p>HTTP/wp85.example.com@EXAMPLE.LOCAL</p></td>
+</tr>
+<tr>
+<td><p><strong>Kerberos realm name:</strong></p></td>
+<td><p>EXAMPLE.LOCAL</p></td>
+</tr>
+<tr>
+<td><p><strong>Filter criteria:</strong></p></td>
+<td><p>request-url!=/seedlist/authverify;request-url!=/seedlist/server;request-url!=/seedlist/myserver;request-url!=noSPNEGO</p></td>
+</tr>
+<tr>
+<td><p><strong>Filter class:</strong></p></td>
+<td></td>
+</tr>
+<tr>
+<td><p><strong>SPNEGO not supported error page URL:</strong></p></td>
+<td><p>http://wp85.example.com/TAIRedirect.html</p></td>
+</tr>
+<tr>
+<td><p><strong>NTLM token received error page URL:</strong></p></td>
+<td><p>http://wp85.example.com/TAIRedirect.html</p></td>
+</tr>
+<tr>
+<td><p><strong>Trim Kerberos realm from principal name:</strong></p></td>
+<td><p>true</p></td>
+</tr>
+<tr>
+<td><p><strong>Enable delegation of Kerberos credentials:</strong></p></td>
+<td><p>true</p></td>
+</tr>
+</tbody>
+</table>
+<h4 id="vmm-federated-repositories">VMM Federated repositories</h4>
+<table>
+<thead>
+<tr>
+<th><p><strong>Realm:</strong></p></th>
+<th><p>ldap.example.com:636</p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><p><strong>Primary administrative user name (Server ID):</strong></p></td>
+<td><p>uid=wasadmin,ou=users,o=example</p></td>
+</tr>
+<tr>
+<td><p><strong>Server user identity</strong></p></td>
+<td><p>Automatically generated server identity</p></td>
+</tr>
+<tr>
+<td><p><strong>Use built-in repository</strong></p></td>
+<td><p>No</p></td>
+</tr>
+</tbody>
+</table>
+<h5 id="federated-repositories-basedn">Federated repositories baseDN</h5>
+<table>
+<thead>
+<tr>
+<th><p><strong>WIM</strong></p></th>
+<th><p><strong>LDAP</strong></p></th>
+<th><p><strong>Repository Identifier</strong></p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><p>o=example</p></td>
+<td><p>o=example</p></td>
+<td><p>RepositoryID_ldap.example.com:636</p></td>
+</tr>
+</tbody>
+</table>
+<h3 id="websphere-variables">WebSphere Variables</h3>
+<p>Only different and changed compared to the default variables are listed.</p>
+<table>
+<thead>
+<tr>
+<th><p><strong>Name</strong></p></th>
+<th><p><strong>Value</strong></p></th>
+<th><p><strong>Scope</strong></p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><p>LOG_ROOT</p></td>
+<td><p>/var/log/was/${WAS_CELL_NAME}</p></td>
+<td><p>Node=sdsmCellManager01</p></td>
+</tr>
+<tr>
+<td><p>LOG_ROOT</p></td>
+<td><p>/var/log/was/${WAS_CELL_NAME}</p></td>
+<td><p>Node=sdssNode01</p></td>
+</tr>
+<tr>
+<td><p>LOG_ROOT</p></td>
+<td><p>/var/log/was/${WAS_CELL_NAME}</p></td>
+<td><p>Node=sdsmNode01</p></td>
+</tr>
+<tr>
+<td><p>SERVER_LOG_ROOT</p></td>
+<td><p>${LOG_ROOT}/${WAS_SERVER_NAME}</p></td>
+<td><p>Node=sdsmCellManager01,Server=dmgr</p></td>
+</tr>
+<tr>
+<td><p>SERVER_LOG_ROOT</p></td>
+<td><p>${LOG_ROOT}/${WAS_SERVER_NAME}</p></td>
+<td><p>Node=sdsproxy-2UnmanagedNode,Server=webserver1</p></td>
+</tr>
+<tr>
+<td><p>SERVER_LOG_ROOT</p></td>
+<td><p>${LOG_ROOT}/${WAS_SERVER_NAME}</p></td>
+<td><p>Node=sdssNode01,Server=WebSphere_Portal</p></td>
+</tr>
+<tr>
+<td><p>SERVER_LOG_ROOT</p></td>
+<td><p>${LOG_ROOT}/${WAS_SERVER_NAME}</p></td>
+<td><p>Node=sdsmNode01,Server=WebSphere_Portal</p></td>
+</tr>
+<tr>
+<td><p>SERVER_LOG_ROOT</p></td>
+<td><p>${LOG_ROOT}/${WAS_SERVER_NAME}</p></td>
+<td><p>Node=sdsproxy-1UnmanagedNode,Server=webserver1</p></td>
+</tr>
+</tbody>
+</table>
+<h3 id="ibm-websphere-portal-ibm-web-content-management">IBM WebSphere Portal / IBM Web Content Management</h3>
+<table>
+<thead>
+<tr>
+<th><p><strong>Custom Portlets</strong></p></th>
+<th><p>TBD</p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><p><strong>Custom EARs</strong></p></td>
+<td><p>TBD</p></td>
+</tr>
+<tr>
+<td><p><strong>Cache configuration</strong></p></td>
+<td><p>TBD</p></td>
+</tr>
+</tbody>
+</table>
+<h3 id="mail">Mail</h3>
+<table>
+<thead>
+<tr>
+<th><p><strong>Mail exchange host:</strong></p></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><p><strong>MX user:</strong></p></td>
+<td></td>
+</tr>
+<tr>
+<td><p><strong>MX user password:</strong></p></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2 id="ihs-source-keystores">IHS source keystores</h2>
+<h3 id="sdsproxy-1.dmz.example.com">sdsproxy-1.dmz.example.com</h3>
+<table>
+<thead>
+<tr>
+<th><p><strong>Database:</strong></p></th>
+<th><p>/opt/IBM/HTTPServer/conf/sdsproxy-1.dmz.example.com.kdb</p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><p><strong>Password:</strong></p></td>
+<td><p>passw0rd</p></td>
+</tr>
+</tbody>
+</table>
+<h3 id="sdsproxy-2.dmz.example.com">sdsproxy-2.dmz.example.com</h3>
+<table>
+<thead>
+<tr>
+<th><p><strong>Database:</strong></p></th>
+<th><p>/opt/IBM/HTTPServer/conf/sdsproxy-2.dmz.example.com.kdb</p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><p><strong>Password:</strong></p></td>
+<td><p>passw0rd</p></td>
+</tr>
+</tbody>
+</table>
+<h2 id="ftp-server">FTP Server</h2>
+<table>
+<thead>
+<tr>
+<th><p><strong>FTP URL:</strong></p></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><p><strong>FTP User:</strong></p></td>
+<td></td>
+</tr>
+<tr>
+<td><p><strong>FTP User Password:</strong></p></td>
+<td></td>
+</tr>
+<tr>
+<td><p><strong>FTP Server Home Directory:</strong></p></td>
+<td></td>
+</tr>
+<tr>
+<td><p><strong>FTP Server Security Accounts:</strong></p></td>
+<td></td>
+</tr>
+<tr>
+<td><p><strong>Permissions:</strong></p></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2 id="nfs-servers">NFS Servers</h2>
+<h3 id="installation-files">Installation files</h3>
+<table>
+<thead>
+<tr>
+<th><p><strong>URL:</strong></p></th>
+<th><p>files.example.com/srv</p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><p><strong>Mount point:</strong></p></td>
+<td><p>/net/files/srv (using automount)</p></td>
+</tr>
+</tbody>
+</table>
+<h3 id="other-files">Other files</h3>
+<table>
+<thead>
+<tr>
+<th><p><strong>URL:</strong></p></th>
+<th><p>main.example.com/srv</p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><p><strong>Mount point:</strong></p></td>
+<td><p>/net/main/srv (using automount)</p></td>
+</tr>
+</tbody>
+</table>
+<h1 id="installation-notes">Installation notes</h1>
+<h2 id="prepare-installation-files">Prepare installation files</h2>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th><p><strong>Server</strong></p></th>
+<th><p><strong>Task</strong></p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><p>sdsm</p>
+<p>sdss</p></td>
+<td><p>Create the installation source directory</p>
+<pre><code>mkdir -p /net/files/srv/install/sds/6310/linux64</code></pre></td>
+</tr>
+<tr>
+<td><p>sdsm</p>
+<p>sdss</p></td>
+<td><p>Extract all images</p>
+<pre><code>tar xf ~/DownloadDirector/sds631-linux-x86-64-base.tar -C /net/files/srv/install/sds/6310/linux64
+tar xf ~/DownloadDirector/sds631_linux_x86-64_db2.tar -C /net/files/srv/install/sds/6310/linux64
+tar xf ~/DownloadDirector/sds631_linux_x86_64-ewas.tar -C /net/files/srv/install/sds/6310/linux64
+tar xf ~/DownloadDirector/sds631_linux_x86_64_gskit.tar -C /net/files/srv/install/sds/6310/linux64
+tar xf ~/DownloadDirector/sds631_linux_x86_64_IM.tar -C /net/files/srv/install/sds/6310/linux64
+tar xf ~/DownloadDirector/sds631_linux_x86_64_jdk.tar -C /net/files/srv/install/sds/6310/linux64</code></pre></td>
+</tr>
+</tbody>
+</table>
+<h2 id="installation-of-components">Installation of components</h2>
+<h3 id="os-preparation">OS preparation</h3>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th><p><strong>Server</strong></p></th>
+<th><p><strong>Task</strong></p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><p>sdsm</p>
+<p>sdss</p></td>
+<td><p>Install pre-req packages</p>
+<pre><code>zypper install pam-32bit</code></pre></td>
+</tr>
+<tr>
+<td><p>sdsm</p>
+<p>sdss</p></td>
+<td><p>Set a installation source directory variable:</p>
+<pre><code>export INSTALL_DIR=/net/files/srv/install/sds/6310/linux64/sdsV6.3.1</code></pre></td>
+</tr>
+</tbody>
+</table>
+<h3 id="installing-ibm-installation-manager">Installing IBM Installation Manager</h3>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th><p><strong>Server</strong></p></th>
+<th><p><strong>Task</strong></p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><p>sdsm</p>
+<p>sdss</p>
+<p>sdsproxy-1 sdsproxy-2 edge85-1 edge85-2</p></td>
+<td><pre><code>/net/files/srv/install/wp/8500/SETUP/IIM/linux_x86_64/installc\
+ -acceptLicense\
+ -log /tmp/install-im1710-log.xml\
+ -showVerboseProgress</code></pre></td>
+</tr>
+<tr>
+<td><p>sdsm</p>
+<p>sdss sdsproxy-1 sdsproxy-2 edge85-1 edge85-2</p></td>
+<td><h4 id="add-imcl-to-path">Add imcl to PATH</h4>
+<pre><code>cat &gt; /etc/profile.d/imcl_path.sh &lt;&lt; EOF
+#!/bin/sh
+test \$UID -lt 100 &amp;&amp; PATH=\${PATH}:/opt/IBM/InstallationManager/eclipse/tools
+export PATH
+EOF
+. /etc/profile.d/imcl_path.sh</code></pre></td>
+</tr>
+</tbody>
+</table>
+<h3 id="install-db2-enterprise-server-edition-9.7.0.6">Install DB2 Enterprise Server Edition 9.7.0.6</h3>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th><p><strong>Server</strong></p></th>
+<th><p><strong>Task</strong></p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><p>sdsm</p>
+<p>sdss</p></td>
+<td><p>Install the DB2 server that comes with SDS</p>
+<pre><code>$INSTALL_DIR/ibm_db2/db2_install -b /opt/ibm/db2/V9.7 -p ESE</code></pre></td>
+</tr>
+<tr>
+<td><p>sdsm</p>
+<p>sdss</p></td>
+<td><p>Add the DB2 IBM DB2 Restricted Enterprise Server Edition, V9.7 license</p>
+<pre><code>/opt/ibm/db2/V9.7/adm/db2licm -a $INSTALL_DIR/ibm_db2/db2/license/db2ese_o.lic</code></pre></td>
+</tr>
+</tbody>
+</table>
+<h3 id="install-global-security-kit-8.0.14.26">Install Global Security Kit 8.0.14.26</h3>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th><p><strong>Server</strong></p></th>
+<th><p><strong>Task</strong></p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><p>sdsm</p>
+<p>sdss</p></td>
+<td><pre><code>rpm -ivh \
+$INSTALL_DIR/ibm_gskit/gskcrypt64-8.0.14.26.linux.x86_64.rpm \
+$INSTALL_DIR/ibm_gskit/gskssl64-8.0.14.26.linux.x86_64.rpm</code></pre></td>
+</tr>
+</tbody>
+</table>
+<h3 id="install-ibm-java-development-kit-for-ibm-security-directory-server">Install IBM Java Development Kit for IBM Security Directory Server</h3>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th><p><strong>Server</strong></p></th>
+<th><p><strong>Task</strong></p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><p>sdsm</p>
+<p>sdss</p></td>
+<td><p>None of the commands in this document will require the SDS JDK, but if you want to use any of the SDS GUI tools for instance administration, and configuration installed with <strong>idsldap-cltjava631-6.3.1-0.x86_64.rpm</strong>, then you need to extract this package using the command below.</p>
+<pre><code>mkdir -p /opt/ibm/ldap/V6.3.1
+tar -xf $INSTALL_DIR/ibm_jdk/ibm-java-16sr14-linux-64.tar -C /opt/ibm/ldap/V6.3.1/</code></pre>
+<p>However if you don't need any of the GUI tools, then don't install the JDK, and omit installing <strong>idsldap-cltjava631-6.3.1-0.x86_64.rpm below.</strong></p></td>
+</tr>
+</tbody>
+</table>
+<h3 id="install-ibm-security-directory-server-6.3.1.0">Install IBM Security Directory Server 6.3.1.0</h3>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th><p><strong>Server</strong></p></th>
+<th><p><strong>Task</strong></p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><p>sdsm</p>
+<p>sdss</p></td>
+<td><p>The package <strong>idsldap-license631-6.3.1-0.x86_64.rpm</strong> checks for the license file <strong>/opt/ibm/ldap/V6.3.1/LAPID</strong>, before it allows to install. So install that first by running:</p>
+<pre><code>echo 1 | $INSTALL_DIR/license/idsLicense</code></pre></td>
+</tr>
+<tr>
+<td><p>sdsm</p>
+<p>sdss</p></td>
+<td><p>Then you can install the SDS packages.</p>
+<pre><code>rpm -ihv \
+$INSTALL_DIR/native/idsldap-license631-6.3.1-0.x86_64.rpm \
+$INSTALL_DIR/native/idsldap-cltbase631-6.3.1-0.x86_64.rpm \
+$INSTALL_DIR/native/idsldap-clt64bit631-6.3.1-0.x86_64.rpm \
+$INSTALL_DIR/native/idsldap-cltjava631-6.3.1-0.x86_64.rpm \
+$INSTALL_DIR/native/idsldap-srvbase64bit631-6.3.1-0.x86_64.rpm \
+$INSTALL_DIR/native/idsldap-srvproxy64bit631-6.3.1-0.x86_64.rpm \
+$INSTALL_DIR/native/idsldap-srv64bit631-6.3.1-0.x86_64.rpm \
+$INSTALL_DIR/native/idsldap-msg631-en-6.3.1-0.x86_64.rpm \
+$INSTALL_DIR/native/idsldap-ent631-6.3.1-0.x86_64.rpm</code></pre></td>
+</tr>
+<tr>
+<td><p>sdsm</p>
+<p>sdss</p></td>
+<td><p>Add SDS commands to PATH</p>
+<pre><code>cat &gt; /etc/profile.d/sds_path.sh &lt;&lt; EOF
+#!/bin/sh
+PATH=\${PATH}:/opt/IBM/ldap/V6.3.1/bin
+test \$UID -lt 100 &amp;&amp; PATH=\${PATH}:/opt/IBM/ldap/V6.3.1/sbin
+export PATH
+EOF
+. /etc/profile.d/sds_path.sh</code></pre></td>
+</tr>
+</tbody>
+</table>
+<h2 id="create-default-sds-instance">Create default SDS instance</h2>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th><p><strong>Server</strong></p></th>
+<th><p><strong>Task</strong></p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><p>sdsm</p>
+<p>sdss</p></td>
+<td><p>Create local system accounts for instance</p>
+<pre><code>groupadd -g 1001 grrdbm01
+useradd -m -u 1001 -g grrdbm01 -G idsldap -s /bin/ksh dsrdbm01
+echo passw0rd | passwd --stdin dsrdbm01</code></pre></td>
+</tr>
+<tr>
+<td><p>sdsm</p>
+<p>sdss</p></td>
+<td><p>Add root to groups</p>
+<pre><code>groupmod -A root idsldap
+groupmod -A root grrdbm01</code></pre></td>
+</tr>
+<tr>
+<td><p>sdsm</p>
+<p>sdss</p></td>
+<td><p>Create SDS instance - The "<code>1234567890qwertyuiopasdfghjklzxcvbnm</code>" number should be saved for later as its the encryption seed used for the directory encryption key.</p>
+<pre><code>idsicrt -I dsrdbm01 -e 1234567890qwertyuiopasdfghjklzxcvbnm -r &quot;IBM Security Directory Server Instance V6.3.1&quot; -n</code></pre></td>
+</tr>
+<tr>
+<td><p>sdsm</p>
+<p>sdss</p></td>
+<td><p>Define the instance server root (administrator)</p>
+<pre><code>idsdnpw -u cn=root -p passw0rd -n</code></pre></td>
+</tr>
+<tr>
+<td><p>sdsm</p>
+<p>sdss</p></td>
+<td><p>Configure a database to be used</p>
+<pre><code>idscfgdb -I dsrdbm01 -a dsrdbm01 -w passw0rd -t dsrdbm01 -l /home/dsrdbm01 -n</code></pre></td>
+</tr>
+<tr>
+<td><p>sdsm</p>
+<p>sdss</p></td>
+<td><p>Start default instance for the first time</p>
+<pre><code>idsslapd</code></pre></td>
+</tr>
+</tbody>
+</table>
+<h3 id="enforce-ssha-256-password-security-algorithm">Enforce SSHA-256 password security algorithm</h3>
+<p>By default SDS uses the AES-256 security algorithm to store passwords, which is retrieved in clear format. I find that a little bit insecure as anyone with access to read userPassword can see all passwords in clear text. But if you change the default password security algorithm to SSHA-256, then password is retrieved in their hashed format.</p>
+<p>SDS will still accept userPassword value of a different algorithm such as SSHA-512 if the client sends the raw value. But if SDS will default back to SSHA-256 if userPassword value is set unhashed.</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th><p><strong>Server</strong></p></th>
+<th><p><strong>Task</strong></p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><p>sdsm</p>
+<p>sdss</p></td>
+<td><p>Set the password encryption to SSHA-256.</p>
+<pre><code>cat &gt; /tmp/enable-ssha256.ldif &lt;&lt; EOF
+dn: cn=configuration
+changetype: modify
+replace: ibm-slapdPWEncryption
+ibm-slapdPWEncryption: ssha256
+EOF
+idsldapmodify -D cn=root -w passw0rd -i /tmp/enable-ssha256.ldif</code></pre></td>
+</tr>
+<tr>
+<td><p>sdsm</p>
+<p>sdss</p></td>
+<td><p>Restart the instance</p>
+<pre><code>idsslapd -k
+idsslapd</code></pre></td>
+</tr>
+</tbody>
+</table>
+<h3 id="create-sysv-scripts">Create SysV scripts</h3>
+<p>The instances administration server is started using <strong>/etc/inittab</strong>, and the DB2 instance is started automatically when the LDAP server is started. So the SysV scripts for those two daemons are just for easier start-stop commands.</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th><p><strong>Server</strong></p></th>
+<th><p><strong>Task</strong></p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><p>sdsm</p>
+<p>sdss</p></td>
+<td><p>DB2 instance</p>
+<pre><code>cat &gt; /etc/init.d/dsrdbm01 &lt;&lt; EOF
+#!/bin/sh
+# Copyright (c) 2007 IBM Corp.
+#
+# Author: Valdemar Lemche &lt;valdemar@lemche.net&gt;
+#
+# /etc/init.d/dsrdbm01
+#
+### BEGIN INIT INFO
+# Provides:          dsrdbm01
+# Required-Start:    \$network
+# Required-Stop:
+# Default-Start:     3 5
+# Default-Stop:      0 1 2 4 6
+# Description: db2start - Starts the DB2 instance dsrdbm01
+### END INIT INFO
+
+PATH=/sbin:/bin:/usr/sbin:/usr/bin:/usr/local/sbin:/usr/local/bin
+RUNDIR=/var/run
+DB2INST=dsrdbm01
+
+case &quot;\$1&quot; in
+    start)
+        echo -n &quot;Starting DB2 instance, \$DB2INST: db2start&quot;
+        su - \$DB2INST -c db2start  &gt;&gt; /var/log/rc\$DB2INST.log 2&gt;&amp;1
+        echo .
+        ;;
+    stop)
+        echo -n &quot;Stopping DB2 instance, \$DB2INST: db2stop&quot;
+        su - \$DB2INST -c &quot;db2 force application all&quot; &gt;&gt; /var/log/rc\$DB2INST.log 2&gt;&amp;1
+        su - \$DB2INST -c db2stop  &gt;&gt; /var/log/rc\$DB2INST.log 2&gt;&amp;1
+        echo .
+        ;;
+    restart)
+        \$0 stop
+        \$0 start
+        ;;
+    *)
+        echo &quot;Usage: \$0 {start|stop|restart}&quot; &gt;&amp;2
+        exit 1
+        ;;
+esac
+exit 0
+EOF</code></pre></td>
+</tr>
+<tr>
+<td><p>sdsm</p>
+<p>sdss</p></td>
+<td><p>SDS instance administration server</p>
+<pre><code>cat &gt; /etc/init.d/ibmdiradm &lt;&lt; EOF
+#!/bin/sh
+# Copyright (c) 2011 IBM Corp.
+#
+# Author: Valdemar Lemche &lt;valdemar@lemche.net&gt;
+#
+# /etc/init.d/ibmdiradm
+#
+### BEGIN INIT INFO
+# Provides:          ibmdiradm
+# Required-Start:    \$network \$dsrdbm01
+# Required-Stop:
+# Default-Start:     3 5
+# Default-Stop:      0 1 2 4 6
+# Description: ibmdiradm - Starts a single IBM Security Directory Server
+### END INIT INFO
+
+PATH=/sbin:/bin:/usr/sbin:/usr/bin:/usr/local/sbin:/usr/local/bin
+RUNDIR=/var/run
+INSTANCE=dsrdbm01
+TDS_HOME=/opt/ibm/ldap/V6.3.1
+
+case &quot;\$1&quot; in
+    start)
+        echo -n &quot;Starting IBM Security Directory Server: ibmdiradm&quot;.
+        \$TDS_HOME/sbin/ibmdiradm -I \$INSTANCE -t &gt;&gt; /var/log/rcibmdiradm-\$INSTANCE.log 2&gt;&amp;1
+        echo .
+        ;;
+    stop)
+        echo -n &quot;Stopping IBM Security Directory Server: ibmdiradm&quot;
+        \$TDS_HOME/sbin/ibmdiradm -I \$INSTANCE -k &gt;&gt; /var/log/rcibmdiradm-\$INSTANCE.log 2&gt;&amp;1
+        echo .
+        ;;
+    restart)
+        \$0 stop
+        \$0 start
+        ;;
+    *)
+        echo &quot;Usage: \$0 {start|stop|restart}&quot; &gt;&amp;2
+        exit 1
+        ;;
+esac
+exit 0
+EOF</code></pre></td>
+</tr>
+<tr>
+<td><p>sdsm</p>
+<p>sdss</p></td>
+<td><p>SDS slapd daemon</p>
+<pre><code>cat &gt; /etc/init.d/ibmslapd &lt;&lt; EOF
+#!/bin/sh
+# Copyright (c) 2011 IBM Corp.
+#
+# Author: Valdemar Lemche &lt;valdemar@lemche.net&gt;
+#
+# /etc/init.d/ibmslapd
+#
+### BEGIN INIT INFO
+# Provides:          ibmslapd
+# Required-Start:    \$network \$dsrdbm01
+# Required-Stop:
+# Default-Start:     3 5
+# Default-Stop:      0 1 2 4 6
+# Description: ibmslapd - Starts a single IBM Security Directory Server
+### END INIT INFO
+
+PATH=/sbin:/bin:/usr/sbin:/usr/bin:/usr/local/sbin:/usr/local/bin
+RUNDIR=/var/run
+INSTANCE=dsrdbm01
+TDS_HOME=/opt/ibm/ldap/V6.3.1
+
+case &quot;\$1&quot; in
+    start)
+        echo -n &quot;Starting IBM Security Directory Server: ibmslapd&quot;.
+        \$TDS_HOME/sbin/ibmslapd -I \$INSTANCE -t &gt;&gt; /var/log/rcibmslapd-\$INSTANCE.log 2&gt;&amp;1
+        echo .
+        ;;
+    stop)
+        echo -n &quot;Stopping IBM Security Directory Server: ibmslapd&quot;
+        \$TDS_HOME/sbin/ibmslapd -I \$INSTANCE -k &gt;&gt; /var/log/rcibmslapd-\$INSTANCE.log 2&gt;&amp;1
+        echo .
+        ;;
+    restart)
+        \$0 stop
+        \$0 start
+        ;;
+    *)
+        echo &quot;Usage: \$0 {start|stop|restart}&quot; &gt;&amp;2
+        exit 1
+        ;;
+esac
+exit 0
+EOF</code></pre></td>
+</tr>
+<tr>
+<td><p>sdsm</p>
+<p>sdss</p></td>
+<td><p>Make the scripts executable</p>
+<pre><code>chmod +x /etc/init.d/dsrdbm01
+chmod +x /etc/init.d/ibmdiradm
+chmod +x /etc/init.d/ibmslapd</code></pre></td>
+</tr>
+<tr>
+<td><p>sdsm</p>
+<p>sdss</p></td>
+<td><p>Tell ibmslapd to start at boot.</p>
+<pre><code>chkconfig ibmslapd on</code></pre></td>
+</tr>
+</tbody>
+</table>
+<h3 id="create-a-sample-directory">Create a sample directory</h3>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th><p><strong>Server</strong></p></th>
+<th><p><strong>Task</strong></p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><p>sdsm</p>
+<p>sdss</p></td>
+<td><p>Stop the instance</p>
+<pre><code>idsslapd -k</code></pre></td>
+</tr>
+<tr>
+<td><p>sdsm</p>
+<p>sdss</p></td>
+<td><p>Create a sample suffix</p>
+<pre><code>idscfgsuf -s o=sample -n</code></pre></td>
+</tr>
+<tr>
+<td><p>sdsm</p>
+<p>sdss</p></td>
+<td><p>Import initial sample DIT</p>
+<pre><code>idsldif2db -i /opt/ibm/ldap/V6.3.1/examples/sample.ldif</code></pre></td>
+</tr>
+<tr>
+<td><p>sdsm</p>
+<p>sdss</p></td>
+<td><p>Start the instance</p>
+<pre><code>idsslapd</code></pre></td>
+</tr>
+<tr>
+<td><p>sdsm</p>
+<p>sdss</p></td>
+<td><p>Create an administrative user</p>
+<pre><code>cat &gt; /tmp/create-dsa-ou.ldif &lt;&lt; EOF
+# Create a DSA OU to contain directory service accounts (DSA)
+dn: ou=DSA,O=SAMPLE
+changetype: add
+objectClass: organizationalUnit
+objectClass: top
+ou: DSA
+description: Directory System Agents
+EOF
+idsldapmodify -D cn=root -w passw0rd -i /tmp/create-dsa-ou.ldif</code></pre></td>
+</tr>
+<tr>
+<td><p>sdsm</p>
+<p>sdss</p></td>
+<td><pre><code>cat &gt; /tmp/ldapadmin-dsa.ldif &lt;&lt; EOF
+# Create a LDAP administrator DSA
+dn: cn=ldapadmin,ou=DSA,o=sample
+changetype: add
+objectClass: simpleAuthObject
+objectClass: top
+objectClass: dSA
+objectClass: applicationEntity
+userPassword: passw0rd
+presentationAddress: sdsm.example.com
+cn: ldapadmin
+EOF
+idsldapmodify -D cn=root -w passw0rd -i /tmp/ldapadmin-dsa.ldif</code></pre></td>
+</tr>
+<tr>
+<td><p>sdsm</p>
+<p>sdss</p></td>
+<td><p>Enable the server administrative group</p>
+<pre><code>cat &gt; /tmp/enableAdminGroup.ldif &lt;&lt; EOF
+dn: cn=Configuration
+changetype: modify
+replace: ibm-slapdAdminGroupEnabled
+#specify TRUE to enable or FALSE to disable the administrative group
+#TRUE has been preselected for you.
+ibm-slapdAdminGroupEnabled: TRUE
+EOF
+idsldapmodify -D cn=root -w passw0rd -i /tmp/enableAdminGroup.ldif</code></pre></td>
+</tr>
+<tr>
+<td><p>sdsm</p>
+<p>sdss</p></td>
+<td><p>Re-read configuration</p>
+<pre><code>idsldapexop -D cn=root -w passw0rd -op readconfig -scope single cn=Configuration ibm-slapdAdminGroupEnabled</code></pre></td>
+</tr>
+<tr>
+<td><p>sdsm</p>
+<p>sdss</p></td>
+<td><p>Define ldapadmin as server administrator</p>
+<pre><code>cat &gt; /tmp/addMembersToAdminGroup.ldif &lt;&lt; EOF
+# Create global administrator DSE that points to cn=ldapadmin,ou=DSA,O=SAMPLE
+dn: cn=ldapadmin,cn=AdminGroup,cn=Configuration
+changetype: add
+objectClass: top
+objectClass: ibm-slapdConfigEntry
+objectClass: ibm-slapdAdminGroupMember
+ibm-slapdAdminDN: cn=ldapadmin,ou=DSA,O=SAMPLE
+ibm-slapdAdminPW: passw0rd
+ibm-slapdAdminRole: DirDataAdmin
+ibm-slapdAdminRole: PasswordAdmin
+ibm-slapdAdminRole: SchemaAdmin
+ibm-slapdAdminRole: ServerConfigGroupMember
+ibm-slapdAdminRole: ServerStartStopAdmin
+ibm-slapdDigestAdminUser: ldapadmin
+cn: ldapadmin
+EOF
+idsldapadd -D cn=root -w passw0rd -i /tmp/addMembersToAdminGroup.ldif</code></pre></td>
+</tr>
+<tr>
+<td><p>sdsm</p>
+<p>sdss</p></td>
+<td><p>Re-read the instance configuration (instead of restarting)</p>
+<pre><code>idsldapexop -D cn=root -w passw0rd -op readconfig -scope subtree cn=AdminGroup,cn=Configuration</code></pre></td>
+</tr>
+</tbody>
+</table>
+<h3 id="enable-ldaps">Enable LDAPS</h3>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th><p><strong>Server</strong></p></th>
+<th><p><strong>Task</strong></p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><p>sdsm</p>
+<p>sdss</p></td>
+<td><p>Set variable which points to GSK command</p>
+<pre><code>export GSK_CMD=/usr/local/ibm/gsk8_64/bin/gsk8capicmd_64</code></pre></td>
+</tr>
+<tr>
+<td><p>sdsm</p>
+<p>sdss</p></td>
+<td><p>Create keystore database</p>
+<pre><code>$GSK_CMD \
+ -keydb \
+ -create \
+ -db /home/dsrdbm01/idsslapd-dsrdbm01/etc/serverkey.kdb \
+ -pw passw0rd \
+ -type cms \
+ -stash</code></pre></td>
+</tr>
+<tr>
+<td><p>sdsm</p>
+<p>sdss</p></td>
+<td><p>Add CA certificate to keystore</p>
+<pre><code>$GSK_CMD \
+ -cert \
+ -add \
+ -db /home/dsrdbm01/idsslapd-dsrdbm01/etc/serverkey.kdb \
+ -pw passw0rd \
+ -type cms \
+ -label example-ca \
+ -file /net/main/srv/common-setup/ssl/cacert.pem \
+ -format ascii \
+ -trust enable</code></pre></td>
+</tr>
+<tr>
+<td><p>sdsm</p>
+<p>sdss</p></td>
+<td><p>Import X.509 certificate, and RSA key (AKA personal certificate) into keystore</p>
+<pre><code>$GSK_CMD \
+ -cert \
+ -import \
+ -db /net/main/srv/common-setup/ssl/$HOSTNAME.example.com-cert.p12 \
+ -target /home/dsrdbm01/idsslapd-dsrdbm01/etc/serverkey.kdb \
+ -pw passw0rd \
+ -target_pw passw0rd \
+ -type pkcs12 \
+ -label $HOSTNAME.example.com \
+ -target_type cms</code></pre></td>
+</tr>
+<tr>
+<td><p>sdsm</p>
+<p>sdss</p></td>
+<td><p>Set the default certificate</p>
+<pre><code>$GSK_CMD \
+ -cert \
+ -setdefault \
+ -db /home/dsrdbm01/idsslapd-dsrdbm01/etc/serverkey.kdb \
+ -label $HOSTNAME.example.com \
+ -pw passw0rd \
+ -type cms</code></pre></td>
+</tr>
+<tr>
+<td><p>sdsm</p>
+<p>sdss</p></td>
+<td><p>List certificates in keystore</p>
+<pre><code>$GSK_CMD \
+ -cert \
+ -list \
+ -db /home/dsrdbm01/idsslapd-dsrdbm01/etc/serverkey.kdb \
+ -pw passw0rd</code></pre></td>
+</tr>
+<tr>
+<td><p>sdsm</p>
+<p>sdss</p></td>
+<td><p>Change ownership to instance user</p>
+<pre><code>chown dsrdbm01:grrdbm01 /home/dsrdbm01/idsslapd-dsrdbm01/etc/serverkey.*</code></pre></td>
+</tr>
+<tr>
+<td><p>sdsm</p>
+<p>sdss</p></td>
+<td><p>Update renewed certificate (for when the certificate have expired in the keystore)</p>
+<pre><code>$GSK_CMD \
+ -cert \
+ -receive \
+ -db /home/dsrdbm01/idsslapd-dsrdbm01/etc/serverkey.kdb \
+ -file &quot;/net/main/srv/common-setup/ssl/$HOSTNAME.example.com-cert.pem&quot; \
+ -pw passw0rd \
+ -type kdb \
+ -format ascii \
+ -default_cert yes</code></pre></td>
+</tr>
+<tr>
+<td><p>sdsm</p>
+<p>sdss</p></td>
+<td><p>Tell server to enable SSL</p>
+<pre><code>cat &gt; /tmp/enableSSL.ldif &lt;&lt; EOF
+dn: cn=SSL,cn=Configuration
+changetype: modify
+replace: ibm-slapdSSLAuth
+ibm-slapdSSLAuth: serverAuth
+-
+replace: ibm-slapdSecurity
+ibm-slapdSecurity: SSLTLS
+EOF
+idsldapmodify -D cn=root -w passw0rd -i /tmp/enableSSL.ldif</code></pre></td>
+</tr>
+<tr>
+<td><p>sdsm</p>
+<p>sdss</p></td>
+<td><p>Define what GSK key database to use, and which password to use with it</p>
+<pre><code>cat &gt; /tmp/settingKeyDatabase.ldif &lt;&lt; EOF
+dn: cn=SSL,cn=Configuration
+changetype: modify
+replace: ibm-slapdSSLKeyDatabase
+ibm-slapdSSLKeyDatabase: /home/dsrdbm01/idsslapd-dsrdbm01/etc/serverkey.kdb
+-
+replace: ibm-slapdSSLKeyDatabasePW
+ibm-slapdSSLKeyDatabasePW: passw0rd
+-
+replace: ibm-slapdSslCertificate
+ibm-slapdSslCertificate: $HOSTNAME.example.com
+EOF
+idsldapmodify -D cn=root -w passw0rd -i /tmp/settingKeyDatabase.ldif</code></pre></td>
+</tr>
+<tr>
+<td><p>sdsm</p>
+<p>sdss</p></td>
+<td><p>Restrict the security protocols to TLSv1.2</p>
+<pre><code>cat &gt; /tmp/restrictSslProtocolToTLS12.ldif &lt;&lt; EOF
+dn: cn=SSL,cn=Configuration
+changetype: modify
+replace: ibm-slapdSecurityProtocol
+ibm-slapdsecurityprotocol: TLS12
+EOF
+idsldapmodify -D cn=root -w passw0rd -i /tmp/restrictSslProtocolToTLS12.ldif</code></pre></td>
+</tr>
+<tr>
+<td><p>sdsm</p>
+<p>sdss</p></td>
+<td><p>Enable TLSv1.2 cipher specifications</p>
+<pre><code>cat &gt; /tmp/enableTls12Ciphers.ldif &lt;&lt; EOF
+dn: cn=SSL,cn=Configuration
+changetype: modify
+add: ibm-slapdSslCipherSpec
+ibm-slapdSslCipherSpec: TLS_RSA_WITH_RC4_128_SHA
+-
+add: ibm-slapdSslCipherSpec
+ibm-slapdSslCipherSpec: TLS_RSA_WITH_3DES_EDE_CBC_SHA
+-
+add: ibm-slapdSslCipherSpec
+ibm-slapdSslCipherSpec: TLS_RSA_WITH_AES_128_CBC_SHA
+-
+add: ibm-slapdSslCipherSpec
+ibm-slapdSslCipherSpec: TLS_RSA_WITH_AES_128_GCM_SHA256
+-
+add: ibm-slapdSslCipherSpec
+ibm-slapdSslCipherSpec: TLS_RSA_WITH_AES_256_CBC_SHA
+-
+add: ibm-slapdSslCipherSpec
+ibm-slapdSslCipherSpec: TLS_RSA_WITH_AES_256_GCM_SHA384
+-
+add: ibm-slapdSslCipherSpec
+ibm-slapdSslCipherSpec: TLS_RSA_WITH_AES_128_CBC_SHA256
+-
+add: ibm-slapdSslCipherSpec
+ibm-slapdSslCipherSpec: TLS_RSA_WITH_AES_256_CBC_SHA256
+-
+add: ibm-slapdSslCipherSpec
+ibm-slapdSslCipherSpec: TLS_ECDHE_RSA_WITH_RC4_128_SHA
+-
+add: ibm-slapdSslCipherSpec
+ibm-slapdSslCipherSpec: TLS_ECDHE_RSA_WITH_3DES_EDE_CBC_SHA
+-
+add: ibm-slapdSslCipherSpec
+ibm-slapdSslCipherSpec: TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA
+-
+add: ibm-slapdSslCipherSpec
+ibm-slapdSslCipherSpec: TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA
+-
+add: ibm-slapdSslCipherSpec
+ibm-slapdSslCipherSpec: TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256
+-
+add: ibm-slapdSslCipherSpec
+ibm-slapdSslCipherSpec: TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA384
+-
+add: ibm-slapdSslCipherSpec
+ibm-slapdSslCipherSpec: TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256
+-
+add: ibm-slapdSslCipherSpec
+ibm-slapdSslCipherSpec: TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384
+-
+add: ibm-slapdSslCipherSpec
+ibm-slapdSslCipherSpec: TLS_ECDHE_ECDSA_WITH_RC4_128_SHA
+-
+add: ibm-slapdSslCipherSpec
+ibm-slapdSslCipherSpec: TLS_ECDHE_ECDSA_WITH_3DES_EDE_CBC_SHA
+-
+add: ibm-slapdSslCipherSpec
+ibm-slapdSslCipherSpec: TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA
+-
+add: ibm-slapdSslCipherSpec
+ibm-slapdSslCipherSpec: TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA
+-
+add: ibm-slapdSslCipherSpec
+ibm-slapdSslCipherSpec: TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA256
+-
+add: ibm-slapdSslCipherSpec
+ibm-slapdSslCipherSpec: TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA384
+-
+add: ibm-slapdSslCipherSpec
+ibm-slapdSslCipherSpec: TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256
+-
+add: ibm-slapdSslCipherSpec
+ibm-slapdSslCipherSpec: TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384
+EOF
+idsldapmodify -D cn=root -w passw0rd -i /tmp/enableTls12Ciphers.ldif</code></pre></td>
+</tr>
+<tr>
+<td><p>sdsm</p>
+<p>sdss</p></td>
+<td><p>I like to use Apache Directory Studio, as its by far the best LDAP client available. But it does only support TLSv1.0. Futhermore SDS' own Web Administration Tool, and replication also only support protocols up to TLSv1.0. (At least we don't have to use SSLv3!).</p>
+<pre><code>cat &gt; /tmp/restrictSslProtocolToTLS10.ldif &lt;&lt; EOF
+dn: cn=SSL,cn=Configuration
+changetype: modify
+replace: ibm-slapdSecurityProtocol
+ibm-slapdSecurityProtocol: TLS10
+-
+add: ibm-slapdsecurityprotocol
+ibm-slapdsecurityprotocol: TLS12
+EOF
+idsldapmodify -D cn=root -w passw0rd -i /tmp/restrictSslProtocolToTLS10.ldif</code></pre>
+<p>But at least we should remove these old ciphers</p>
+<pre><code>cat &gt; /tmp/removeUnsafeCiphers.ldif &lt;&lt; EOF
+dn: cn=SSL,cn=Configuration
+changetype: modify
+delete: ibm-slapdSslCipherSpec
+ibm-slapdSslCipherSpec: RC4-128-MD5
+-
+delete: ibm-slapdSslCipherSpec
+ibm-slapdSslCipherSpec: RC4-128-SHA
+-
+delete: ibm-slapdSslCipherSpec
+ibm-slapdSslCipherSpec: TripleDES-168
+-
+delete: ibm-slapdSslCipherSpec
+ibm-slapdSslCipherSpec: DES-56
+-
+delete: ibm-slapdSslCipherSpec
+ibm-slapdSslCipherSpec: RC4-40-MD5
+-
+delete: ibm-slapdSslCipherSpec
+ibm-slapdSslCipherSpec: RC2-40-MD5
+EOF
+idsldapmodify -D cn=root -w passw0rd -i /tmp/removeUnsafeCiphers.ldif</code></pre></td>
+</tr>
+<tr>
+<td><p>sdsm</p>
+<p>sdss</p></td>
+<td><p>Enable FIPS</p>
+<pre><code>cat &gt; /tmp/enableFIPS.ldif &lt;&lt; EOF
+dn: cn=SSL,cn=Configuration
+changetype: modify
+replace: ibm-slapdSslFIPSModeEnabled
+ibm-slapdSslFIPSModeEnabled: true
+-
+replace: ibm-slapdSslFIPSProcessingMode
+ibm-slapdSslFIPSProcessingMode: true
+EOF
+idsldapmodify -D cn=root -w passw0rd -i /tmp/enableFIPS.ldif</code></pre></td>
+</tr>
+<tr>
+<td><p>sdsm</p>
+<p>sdss</p></td>
+<td><p>Restart the default instance</p>
+<pre><code>idsslapd -k
+idsslapd</code></pre></td>
+</tr>
+</tbody>
+</table>
+<h4 id="add-custom-ca-signer-certificate-to-default-ssl-truststore-for-command-line-tools">Add custom CA signer certificate to default SSL truststore for command-line tools</h4>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th><p><strong>Server</strong></p></th>
+<th><p><strong>Task</strong></p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><p>sdsm</p>
+<p>sdss</p></td>
+<td><p>Set variable which points to GSK command</p>
+<pre><code>export GSK_CMD=/usr/local/ibm/gsk8_64/bin/gsk8capicmd_64</code></pre></td>
+</tr>
+<tr>
+<td><p>sdsm</p>
+<p>sdss</p></td>
+<td><p>Add CA certificate to client tools keystore</p>
+<pre><code>$GSK_CMD \
+ -cert \
+ -add \
+ -db /opt/ibm/ldap/V6.3.1/etc/ldapkey.kdb \
+ -pw ssl_password \
+ -type cms \
+ -label example-ca \
+ -file /net/main/srv/common-setup/ssl/cacert.pem \
+ -format ascii \
+ -trust enable</code></pre></td>
+</tr>
+<tr>
+<td><p>sdsm</p>
+<p>sdss</p></td>
+<td><p>List certificates in keystore</p>
+<pre><code>$GSK_CMD \
+ -cert \
+ -list \
+ -db /opt/ibm/ldap/V6.3.1/etc/ldapkey.kdb \
+ -pw ssl_password</code></pre></td>
+</tr>
+<tr>
+<td><p>sdsm</p>
+<p>sdss</p></td>
+<td><p>Check that ids* command line tools can use SSL</p>
+<pre><code>idsldapsearch -h sdsm.example.com -p 636 -Z -D cn=root -w passw0rd -b &quot;&quot; -s sub &quot;(objectclass=organization)&quot;</code></pre></td>
+</tr>
+</tbody>
+</table>
+<h2 id="configure-peer-to-peer-replication">Configure peer to peer replication</h2>
+<p>A lot of the commands are run from the sdsm, but toward sdss. Its because the majority of the SDS configuration is actually done with LDIF commands, which can be executed from any client with LDAP tools.</p>
+<h3 id="define-global-replication-configuration">Define global replication configuration</h3>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th><p><strong>Server</strong></p></th>
+<th><p><strong>Task</strong></p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><p>sdsm</p></td>
+<td><p>Change the server ID's to something a little more human readable than the default UUID.</p>
+<pre><code>cat &gt; /tmp/sdsm-changeServerId.ldif &lt;&lt; EOF
+dn: cn=Configuration
+changetype: modify
+replace: ibm-slapdServerId
+ibm-slapdServerId: sdsm
+EOF
+idsldapmodify -h sdsm.example.com -p 636 -Z -D cn=root -w passw0rd -i /tmp/sdsm-changeServerId.ldif
+
+cat &gt; /tmp/sdss-changeServerId.ldif &lt;&lt; EOF
+dn: cn=Configuration
+changetype: modify
+replace: ibm-slapdServerId
+ibm-slapdServerId: sdss
+EOF
+idsldapmodify -h sdss.example.com -p 636 -Z -D cn=root -w passw0rd -i /tmp/sdss-changeServerId.ldif</code></pre></td>
+</tr>
+<tr>
+<td><p>sdsm</p></td>
+<td><p>Define replication partners</p>
+<pre><code>cat &gt; /tmp/sdsm-addReplicationPartnerEntry.ldif &lt;&lt; EOF
+dn: cn=Master server,cn=configuration
+cn: master server
+ibm-slapdMasterDN: cn=master
+ibm-slapdMasterPW: passw0rd
+ibm-slapdMasterReferral: ldaps://sdss.example.com:636
+objectclass: ibm-slapdReplication
+EOF
+idsldapadd -h sdsm.example.com -p 636 -Z -D cn=root -w passw0rd -i /tmp/sdsm-addReplicationPartnerEntry.ldif
+
+cat &gt; /tmp/sdss-addReplicationPartnerEntry.ldif &lt;&lt; EOF
+dn: cn=Master server,cn=configuration
+cn: master server
+ibm-slapdMasterDN: cn=master
+ibm-slapdMasterPW: passw0rd
+ibm-slapdMasterReferral: ldaps://sdsm.example.com:636
+objectclass: ibm-slapdReplication
+EOF
+idsldapadd -h sdss.example.com -p 636 -Z -D cn=root -w passw0rd -i /tmp/sdss-addReplicationPartnerEntry.ldif</code></pre></td>
+</tr>
+<tr>
+<td><p>sdsm</p>
+<p>sdss</p></td>
+<td><p>Restart TDS’es - You have to restart both servers now, its not enough to just tell them to re-read their configurations</p>
+<pre><code>idsslapd -k
+idsslapd</code></pre></td>
+</tr>
+</tbody>
+</table>
+<h3 id="create-replication-configuration-for-osample-suffix">Create replication configuration for "o=sample" suffix</h3>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th><p><strong>Server</strong></p></th>
+<th><p><strong>Task</strong></p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><p>sdsm</p></td>
+<td><p>First you need to add a replication context objectClass to a suffix</p>
+<pre><code>cat &gt; /tmp/addReplicationcontextObjectclassToSuffix.ldif &lt;&lt; EOF
+# Add a replication context OC
+dn: o=sample
+changetype: modify
+add: objectclass
+objectclass: ibm-replicationContext
+EOF
+idsldapmodify -h sdsm.example.com -p 636 -Z -D cn=root -w passw0rd -i /tmp/addReplicationcontextObjectclassToSuffix.ldif</code></pre></td>
+</tr>
+<tr>
+<td><p>sdsm</p></td>
+<td><p>Create a replication bind user</p>
+<pre><code>cat &gt; /tmp/addReplicationBindUser.ldif &lt;&lt; EOF
+dn: cn=ReplicaBindCredentials,o=sample
+changetype: add
+objectclass: ibm-replicationCredentialsSimple
+cn: ReplicaBindCredentials
+replicaBindDN: cn=master
+replicaCredentials: passw0rd
+EOF
+idsldapmodify -h sdsm.example.com -p 636 -Z -D cn=root -w passw0rd -i /tmp/addReplicationBindUser.ldif</code></pre></td>
+</tr>
+<tr>
+<td><p>sdsm</p></td>
+<td><p>Create a replication group</p>
+<pre><code>cat &gt; /tmp/addReplicationGroup.ldif &lt;&lt; EOF
+dn: ibm-replicaGroup=default,o=sample
+changetype: add
+objectclass: top
+objectclass: ibm-replicaGroup
+ibm-replicaGroup: default
+EOF
+idsldapmodify -h sdsm.example.com -p 636 -Z -D cn=root -w passw0rd -i /tmp/addReplicationGroup.ldif</code></pre></td>
+</tr>
+<tr>
+<td><p>sdsm</p></td>
+<td><p>Add both servers to replication group</p>
+<pre><code>cat &gt; /tmp/addServersToReplicationGroup.ldif &lt;&lt; EOF
+dn: ibm-replicaServerId=sdsm,ibm-replicaGroup=default,o=sample
+changetype: add
+objectclass: top
+objectclass: ibm-replicaSubentry
+ibm-replicaServerId: sdsm
+ibm-replicationServerIsMaster: true
+cn: sdsm
+
+dn: ibm-replicaServerId=sdss,ibm-replicaGroup=default,o=sample
+changetype: add
+objectclass: top
+objectclass: ibm-replicaSubentry
+ibm-replicaServerId: sdss
+ibm-replicationServerIsMaster: true
+cn: sdss
+EOF
+idsldapmodify -h sdsm.example.com -p 636 -Z -D cn=root -w passw0rd -i /tmp/addServersToReplicationGroup.ldif</code></pre></td>
+</tr>
+<tr>
+<td><p>sdsm</p></td>
+<td><p>Create a replication agreements to the servers in the replication group</p>
+<pre><code>cat &gt; /tmp/addReplicationAgreement.ldif &lt;&lt; EOF
+dn: cn=sdss,ibm-replicaServerId=sdsm,ibm-replicaGroup=default,o=sample
+changetype: add
+objectclass: top
+objectclass: ibm-replicationAgreement
+cn: sdss
+ibm-replicaConsumerId: sdss
+ibm-replicaUrl: ldaps://sdss.example.com:636
+ibm-replicaCredentialsDN: cn=ReplicaBindCredentials,o=sample
+
+dn: cn=sdsm,ibm-replicaServerId=sdss,ibm-replicaGroup=default,o=sample
+changetype: add
+objectclass: top
+objectclass: ibm-replicationAgreement
+cn: sdsm
+ibm-replicaConsumerId: sdsm
+ibm-replicaUrl: ldaps://sdsm.example.com:636
+ibm-replicaCredentialsDN: cn=ReplicaBindCredentials,o=sample
+EOF
+idsldapmodify -h sdsm.example.com -p 636 -Z -D cn=root -w passw0rd -i /tmp/addReplicationAgreement.ldif</code></pre></td>
+</tr>
+<tr>
+<td><p>sdsm</p></td>
+<td><p>Propagate replication topology to sdss</p>
+<pre><code>idsldapexop -h sdsm.example.com -p 636 -Z -D cn=root -w passw0rd -op repltopology -rc o=sample</code></pre></td>
+</tr>
+<tr>
+<td><p>sdsm</p></td>
+<td><p>Test that sdsm have propagated the replication configuration to sdss' o=sample suffix.</p>
+<pre><code>idsldapsearch -h sdss.example.com -p 636 -Z -D cn=root -w passw0rd -b &quot;&quot; -s sub objectclass=ibm-repl*</code></pre></td>
+</tr>
+</tbody>
+</table>
+<h3 id="create-replication-configuration-for-cnibmpolicies">Create replication configuration for "cn=ibmpolicies"</h3>
+<p>To replicate the password policies, account locks, and schema changes, then you also need to configure replication of the <strong>cn=ibmpolicies</strong> suffix.</p>
+<p>A replicationContext objectclass, as well as a replication group DSE have already been created during installation. So you just need to setup a replication user, and define which servers that should participate in the replication.</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th><p><strong>Server</strong></p></th>
+<th><p><strong>Task</strong></p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><p>sdsm</p></td>
+<td><p>Create a replication bind user</p>
+<pre><code>cat &gt; /tmp/addReplicationBindUserToPolicies.ldif &lt;&lt; EOF
+dn: cn=ReplicaBindCredentials,cn=ibmpolicies
+changetype: add
+objectclass: ibm-replicationCredentialsSimple
+cn: ReplicaBindCredentials
+replicaBindDN: cn=master
+replicaCredentials: passw0rd
+EOF
+idsldapmodify -h sdsm.example.com -p 636 -Z -D cn=root -w passw0rd -i /tmp/addReplicationBindUserToPolicies.ldif</code></pre></td>
+</tr>
+<tr>
+<td><p>sdsm</p></td>
+<td><p>Add both servers to replication group</p>
+<pre><code>cat &gt; /tmp/addServersToReplicationGroupInPolicies.ldif &lt;&lt; EOF
+dn: ibm-replicaServerId=sdsm,ibm-replicaGroup=default,cn=ibmpolicies
+changetype: add
+objectclass: top
+objectclass: ibm-replicaSubentry
+ibm-replicaServerId: sdsm
+ibm-replicationServerIsMaster: true
+cn: sdsm
+
+dn: ibm-replicaServerId=sdss,ibm-replicaGroup=default,cn=ibmpolicies
+changetype: add
+objectclass: top
+objectclass: ibm-replicaSubentry
+ibm-replicaServerId: sdss
+ibm-replicationServerIsMaster: true
+cn: sdss
+EOF
+idsldapmodify -h sdsm.example.com -p 636 -Z -D cn=root -w passw0rd -i /tmp/addServersToReplicationGroupInPolicies.ldif</code></pre></td>
+</tr>
+<tr>
+<td><p>sdsm</p></td>
+<td><p>Create a replication agreements to the servers in the replication group</p>
+<pre><code>cat &gt; /tmp/addReplicationAgreementToPolicies.ldif &lt;&lt; EOF
+dn: cn=sdss,ibm-replicaServerId=sdsm,ibm-replicaGroup=default,cn=ibmpolicies
+changetype: add
+objectclass: top
+objectclass: ibm-replicationAgreement
+cn: sdss
+ibm-replicaConsumerId: sdss
+ibm-replicaUrl: ldaps://sdss.example.com:636
+ibm-replicaCredentialsDN: cn=ReplicaBindCredentials,cn=ibmpolicies
+
+dn: cn=sdsm,ibm-replicaServerId=sdss,ibm-replicaGroup=default,cn=ibmpolicies
+changetype: add
+objectclass: top
+objectclass: ibm-replicationAgreement
+cn: sdsm
+ibm-replicaConsumerId: sdsm
+ibm-replicaUrl: ldaps://sdsm.example.com:636
+ibm-replicaCredentialsDN: cn=ReplicaBindCredentials,cn=ibmpolicies
+EOF
+idsldapmodify -h sdsm.example.com -p 636 -Z -D cn=root -w passw0rd -i /tmp/addReplicationAgreementToPolicies.ldif</code></pre></td>
+</tr>
+<tr>
+<td><p>sdsm</p></td>
+<td><p>Propagate replication topology to sdss</p>
+<pre><code>idsldapexop -h sdsm.example.com -p 636 -Z -D cn=root -w passw0rd -op repltopology -rc cn=ibmpolicies</code></pre></td>
+</tr>
+</tbody>
+</table>
+<h3 id="exportimport-dit-from-sdsm.example.com-to-sdss.example.com">Export/Import DIT from sdsm.example.com to sdss.example.com</h3>
+<p>From here on sdsm.example.com, and sdss.example.com will send DIT updates to each other. But what about existing DSE's in sdsm.example.com? Well here's a howto on how to safely replace the entire DIT on sdss.example.com with the DIT from sdsm.example.com. This is also a useful howto to solve a situation that either of your SDS' have become corrupted, so that you aren't able to replicate between them.</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th><p><strong>Server</strong></p></th>
+<th><p><strong>Task</strong></p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><p>sdss</p></td>
+<td><p>Stop the server</p>
+<pre><code>idsslapd -k</code></pre></td>
+</tr>
+<tr>
+<td><p>sdsm</p></td>
+<td><p>Quiesce o=sample</p>
+<pre><code>idsldapexop -h sdsm.example.com -p 636 -Z -D cn=root -w passw0rd -op quiesce -rc o=sample</code></pre></td>
+</tr>
+<tr>
+<td><p>sdsm</p></td>
+<td><p>Skip all blocking entries for the queue from sdsm.example.com to sdss.example.com and opposite</p>
+<pre><code>idsldapexop -h sdsm.example.com -p 636 -Z -D cn=root -w passw0rd -op controlqueue -skip all -ra cn=sdss,ibm-replicaServerId=sdsm,ibm-replicaGroup=default,o=sample</code></pre></td>
+</tr>
+<tr>
+<td><p>sdsm</p></td>
+<td><p>Export entire DIT</p>
+<pre><code>idsdb2ldif -o /net/files/srv/backup/sdsm.ldif</code></pre></td>
+</tr>
+<tr>
+<td><p>sdsm</p></td>
+<td><p>Unquiesce o=sample</p>
+<pre><code>idsldapexop -h sdsm.example.com -p 636 -Z -D cn=root -w passw0rd -op quiesce -rc o=sample -end</code></pre></td>
+</tr>
+<tr>
+<td><p>sdss</p></td>
+<td><p>Delete database on sdss.example.com</p>
+<pre><code>idsucfgdb -I dsrdbm01 -r -s -n</code></pre></td>
+</tr>
+<tr>
+<td><p>sdss</p></td>
+<td><p>Copy crypto sync key from sdsm.example.com</p>
+<pre><code>scp dsrdbm01@sdsm:/home/dsrdbm01/idsslapd-dsrdbm01/etc/ibmslapddir.ksf /home/dsrdbm01/idsslapd-dsrdbm01/etc</code></pre></td>
+</tr>
+<tr>
+<td><p>sdss</p></td>
+<td><p>Copy schema files from sdsm.example.com</p>
+<pre><code>scp dsrdbm01@sdsm:/home/dsrdbm01/idsslapd-dsrdbm01/etc/V3.* /home/dsrdbm01/idsslapd-dsrdbm01/etc</code></pre></td>
+</tr>
+<tr>
+<td><p>sdss</p></td>
+<td><p>Ensure they are owned by the instance owner, and group</p>
+<pre><code>chown dsrdbm01:grrdbm01 /home/dsrdbm01/idsslapd-dsrdbm01/etc/V3.*</code></pre></td>
+</tr>
+<tr>
+<td><p>sdss</p></td>
+<td><p>Configure a database to be used</p>
+<pre><code>idscfgdb -I dsrdbm01 -a dsrdbm01 -w passw0rd -t dsrdbm01 -l /home/dsrdbm01 -n</code></pre></td>
+</tr>
+<tr>
+<td><p>sdss</p></td>
+<td><p>Import the DIT from sdsm.example.com</p>
+<pre><code>idsbulkload -I dsrdbm01 -i /net/files/srv/backup/sdsm.ldif</code></pre>
+<p><strong>NB:</strong> idsbulkload is faster than idsldif2db, but if sdsm.example.com have been populated with additional suffixes, that doesn't exist on sdss.example.com, then you have to use idsldif2db instead of idsbulkload.</p>
+<pre><code>idsldif2db -I dsrdbm01 -r yes -i /net/files/srv/backup/sdsm.ldif</code></pre></td>
+</tr>
+<tr>
+<td><p>sdss</p></td>
+<td><p>Optimize the database</p>
+<pre><code>idsrunstats -I dsrdbm01</code></pre></td>
+</tr>
+<tr>
+<td><p>sdss</p></td>
+<td><p>Start SDS to resume normal operation</p>
+<pre><code>idsslapd</code></pre></td>
+</tr>
+</tbody>
+</table>
+<h3 id="configure-edge-load-balancer">Configure Edge Load Balancer</h3>
+<h4 id="configuring-sds-servers">Configuring SDS servers</h4>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th><p><strong>Server</strong></p></th>
+<th><p><strong>Task</strong></p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><p>sdsm</p>
+<p>sdss</p></td>
+<td><p>First create the SysV scripts for IBM WebSphere Edge ULB loopback configuration</p>
+<pre><code>cat &gt; /etc/init.d/edge-ulb-loopback &lt;&lt; EOF
+#!/bin/sh
+#
+# Copyright (c) 2014 International Business Machines Corp.
+#
+# AUTHOR: Valdemar Lemche (DK20563) &lt;valdemar@lemche.net&gt;
+#
+# DESCRIPTION:
+# SysV init scripts for add/remove of loopback address for IBM WebSphere Edge ULB.
+#
+### BEGIN INIT INFO
+# Provides:       edge-ulb-loopback
+# Required-Start: \$network
+# X-UnitedLinux-Should-Start: network
+# Required-Stop:  \$network
+# Default-Start:  2 3 5
+# Default-Stop:   0 1 6
+# Description:    IBM WebSphere Edge ULB loopback configuration
+### END INIT INFO
+
+### CHANGE THESE VARIABLES TO FIT YOUR ENVIRONMENT ###
+ULB_HOST=&quot;ldap.example.com&quot;
+
+### DON&#39;T CHANGE ANYTHING BELOW UNLESS YOU KNOW WHAT YOU&#39;RE DOING ###
+if [ ! -x /sbin/ip ]; then
+       echo &quot;/sbin/ip is missing&quot;;
+       exit 1;
+fi;
+
+LOG=&quot;/var/log/rcedge-ulb-loopback.log&quot;
+ULB_HOST_IP=\$(host \$ULB_HOST | sed &#39;s/^.*has address //g&#39;)
+
+case &quot;\$1&quot; in
+    start)
+        echo &quot;\`date\` *** start requested ***&quot; &gt; \${LOG} 2&gt;&amp;1
+        printf &quot;Adding Edge Cluter IP to loopback:&quot;
+        printf &quot; ip&quot;
+        ip -4 addr add \${ULB_HOST_IP}/32 dev lo &gt;&gt; \${LOG} 2&gt;&amp;1
+        echo &quot;.&quot;
+        echo &quot;\`date\` *** start completed ***&quot; &gt;&gt; \${LOG} 2&gt;&amp;1
+        ;;
+    stop)
+        echo &quot;\`date\` *** shutdown requested ***&quot; &gt; \${LOG} 2&gt;&amp;1
+        printf &quot;Removing Edge Cluter IP to loopback:&quot;
+        printf &quot; ip&quot;
+        ip -4 addr delete \${ULB_HOST_IP}/32 dev lo &gt;&gt; \${LOG} 2&gt;&amp;1
+        echo &quot;.&quot;
+        echo &quot;\`date\` *** shutdown completed ***&quot; &gt;&gt; \${LOG} 2&gt;&amp;1
+        ;;
+    restart)
+        \$0 stop
+        \$0 start
+        ;;
+    status)
+        /sbin/ip address list lo
+        ;;
+    *)
+        echo &quot;Usage: \$0 {start|stop|restart|status}&quot;
+        exit 1
+        ;;
+esac
+
+exit 0
+EOF</code></pre></td>
+</tr>
+<tr>
+<td></td>
+<td><p>Make it executable, and run the script</p>
+<pre><code>chmod +x  /etc/init.d/edge-ulb-loopback
+/etc/init.d/edge-ulb-loopback start</code></pre></td>
+</tr>
+<tr>
+<td></td>
+<td><p>And finally define that they should start at system boot</p>
+<pre><code>chkconfig edge-ulb-loopback on</code></pre></td>
+</tr>
+</tbody>
+</table>
+<h4 id="on-the-edge-servers">On the Edge servers</h4>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th><p><strong>Server</strong></p></th>
+<th><p><strong>Task</strong></p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><p>sdsm</p>
+<p>sdss</p></td>
+<td><p>Add the LDAP LB configuration to the dispatcher configuration file</p>
+<pre><code>cat &gt;&gt; /opt/IBM/WebSphere/Edge/ULB/servers/configurations/dispatcher/default.cfg &lt;&lt; EOT
+dscontrol set loglevel 1
+dscontrol set logsize 10485760
+
+dscontrol executor start
+dscontrol executor set nfa ${HOSTNAME}.example.com
+dscontrol executor nicconfig auto
+
+dscontrol cluster add ldap.example.com
+dscontrol cluster set ldap.example.com proportions 49 50 1 0
+
+dscontrol port add ldap.example.com@389 selectionalgorithm connection
+dscontrol port set ldap.example.com@389 staletimeout 6400
+dscontrol port set ldap.example.com@389 weightbound 20
+
+dscontrol server add ldap.example.com@389@sdsm.example.com
+dscontrol server set ldap.example.com@389@sdsm.example.com weight 5
+dscontrol server add ldap.example.com@389@sdss.example.com
+dscontrol server set ldap.example.com@389@sdss.example.com weight 14
+
+dscontrol port add ldap.example.com@636 selectionalgorithm connection
+dscontrol port set ldap.example.com@636 staletimeout 6400
+dscontrol port set ldap.example.com@636 weightbound 20
+
+dscontrol server add ldap.example.com@636@sdsm.example.com
+dscontrol server set ldap.example.com@636@sdsm.example.com weight 5
+dscontrol server add ldap.example.com@636@sdss.example.com
+dscontrol server set ldap.example.com@636@sdss.example.com weight 14
+
+dscontrol highavailability heartbeat add edge85-1.example.com edge85-2.example.com
+dscontrol highavailability backup add primary=edge85-1.example.com auto 389
+
+dscontrol manager start manager.log 10004
+
+dscontrol advisor start ldap 389 ldap_389.log
+dscontrol advisor interval ldap 389 3
+dscontrol advisor timeout ldap 389 30
+dscontrol advisor connecttimeout ldap 389 9
+dscontrol advisor receivetimeout ldap 389 9
+dscontrol advisor retry ldap 389 1
+
+dscontrol advisor start ldaps 636 ldaps_636.log
+dscontrol advisor interval ldaps 636 3
+dscontrol advisor timeout ldaps 636 30
+dscontrol advisor connecttimeout ldaps 636 9
+dscontrol advisor receivetimeout ldaps 636 9
+dscontrol advisor retry ldaps 636 1
+EOT</code></pre></td>
+</tr>
+<tr>
+<td></td>
+<td><p>Restart Edge ULB</p>
+<pre><code>/etc/init.d/edge-ulb restart</code></pre></td>
+</tr>
+<tr>
+<td></td>
+<td><p>Check if the LB is up and running</p>
+<pre><code>/opt/IBM/WebSphere/Edge/ULB/bin/dscontrol status
+/opt/IBM/WebSphere/Edge/ULB/bin/dscontrol server report ldap.example.com@389@
+/opt/IBM/WebSphere/Edge/ULB/bin/dscontrol server report ldap.example.com@636@</code></pre></td>
+</tr>
+</tbody>
+</table>
+<h4 id="testing-that-it-works">Testing that it works</h4>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th><p><strong>Server</strong></p></th>
+<th><p><strong>Task</strong></p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><p>sdsm</p>
+<p>sdss</p></td>
+<td><p>From sdsm or sdss run</p>
+<pre><code>idsldapsearch -h ldap.example.com -p 389 -D cn=root -w passw0rd -b &quot;&quot; -s sub &quot;(objectclass=organization)&quot;
+idsldapsearch -h ldap.example.com -p 636 -Z -D cn=root -w passw0rd -b &quot;&quot; -s sub &quot;(objectclass=organization)&quot;</code></pre></td>
+</tr>
+</tbody>
+</table>
+<h2 id="install-and-configure-embedded-was-server-and-web-administration-tool">Install, and configure embedded WAS server, and Web Administration Tool</h2>
+<p>I personally don't really use the SDS GUI except for the sake of reference, but here's how to install it anyhow.</p>
+<p>Also you only need one Web Administration Tool (or two if you need redundancy) installed to manage all TDS’s in your infrastructure.</p>
+<h3 id="installing-embedded-was-and-web-administration-tool">Installing embedded WAS, and Web Administration Tool</h3>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th><p><strong>Server</strong></p></th>
+<th><p><strong>Task</strong></p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><p>sdsm</p>
+<p>sdss</p></td>
+<td><p>First set a installation source directory variable:</p>
+<pre><code>export INSTALL_DIR=/net/files/srv/install/sds/6310/linux64/sdsV6.3.1</code></pre></td>
+</tr>
+<tr>
+<td><p>sdsm</p>
+<p>sdss</p></td>
+<td><p>If you're not installing on one of your SDS servers, then you first need to install the license.</p>
+<pre><code>echo 1 | $INSTALL_DIR/license/idsLicense
+rpm -ihv \
+$INSTALL_DIR/native/idsldap-license631-6.3.1-0.x86_64.rpm</code></pre></td>
+</tr>
+<tr>
+<td><p>sdsm</p>
+<p>sdss</p></td>
+<td><p>Installing Embedded WAS</p>
+<pre><code>(cd $INSTALL_DIR/ibm_ewas; ./install.sh -installRoot /opt/ibm/ldap/V6.3.1/appsrv)</code></pre>
+<p>NB ... I don't know ... perhaps one ought to ensure that the WAS only run as an unprivileged user ...</p></td>
+</tr>
+<tr>
+<td><p>sdsm</p>
+<p>sdss</p></td>
+<td><p>Installing EAR application, and deployment scripts</p>
+<pre><code>rpm -ihv \
+$INSTALL_DIR/native/idsldap-webadmin631-6.3.1-0.x86_64.rpm</code></pre></td>
+</tr>
+<tr>
+<td><p>sdsm</p>
+<p>sdss</p></td>
+<td><p>Deploy Web Administration application</p>
+<pre><code>cd /opt/ibm/ldap/V6.3.1/idstools/
+./deploy_IDSWebApp</code></pre></td>
+</tr>
+<tr>
+<td><p>sdsm</p>
+<p>sdss</p></td>
+<td><p>Verify Web Administration Tool deployment</p>
+<pre><code>/opt/ibm/ldap/V6.3.1/idstools/deploy_IDSWebApp -v</code></pre></td>
+</tr>
+</tbody>
+</table>
+<h3 id="starting-and-stopping-web-administration-application">Starting, and stopping Web Administration application</h3>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th><p><strong>Server</strong></p></th>
+<th><p><strong>Task</strong></p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><p>sdsm</p>
+<p>sdss</p></td>
+<td><p>Starting</p>
+<pre><code>/opt/ibm/ldap/V6.3.1/idstools/bin/startWebadminApp</code></pre></td>
+</tr>
+<tr>
+<td><p>sdsm</p>
+<p>sdss</p></td>
+<td><p>Stopping</p>
+<pre><code>/opt/ibm/ldap/V6.3.1/appsrv/profiles/TDSWebAdminProfile/bin/stopServer.sh server1</code></pre></td>
+</tr>
+</tbody>
+</table>
+<h3 id="prepare-ssl-communication-with-ldap-servers">Prepare SSL communication with LDAP servers</h3>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th><p><strong>Server</strong></p></th>
+<th><p><strong>Task</strong></p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><p>sdsm</p>
+<p>sdss</p></td>
+<td><p>Create SSL server keystore</p>
+<pre><code>/opt/ibm/ldap/V6.3.1/appsrv/java/bin/keytool \
+-importkeystore \
+-srckeystore /net/main/srv/common-setup/ssl/$HOSTNAME.example.com-cert.p12 \
+-srcstoretype pkcs12 \
+-srcstorepass passw0rd \
+-destkeystore /opt/ibm/ldap/V6.3.1/appsrv/profiles/TDSWebAdminProfile/IDSKeystores/key.jks \
+-storepass passw0rd</code></pre></td>
+</tr>
+<tr>
+<td><p>sdsm</p>
+<p>sdss</p></td>
+<td><p>Update renewed certificate (when the time comes)</p>
+<pre><code>/opt/ibm/ldap/V6.3.1/appsrv/java/bin/keytool \
+-import \
+-trustcacerts \
+-alias $HOSTNAME.example.com \
+-keystore /opt/ibm/ldap/V6.3.1/appsrv/profiles/TDSWebAdminProfile/IDSKeystores/key.jks \
+-file &quot;/net/main/srv/common-setup/ssl/$HOSTNAME.example.com-cert.pem&quot; \
+-storepass passw0rd</code></pre></td>
+</tr>
+<tr>
+<td><p>sdsm</p>
+<p>sdss</p></td>
+<td><p>Create SSL server truststore</p>
+<p>We'll just cheat, and copy the trust keystore, so we don't have to create a new.</p>
+<pre><code>cp /opt/ibm/ldap/V6.3.1/appsrv/profiles/TDSWebAdminProfile/IDSKeystores/key.jks /opt/ibm/ldap/V6.3.1/appsrv/profiles/TDSWebAdminProfile/IDSKeystores/trust.jks</code></pre></td>
+</tr>
+<tr>
+<td><p>sdsm</p>
+<p>sdss</p></td>
+<td><p>Update renewed certificate (when the time comes)</p>
+<pre><code>/opt/ibm/ldap/V6.3.1/appsrv/java/bin/keytool \
+-delete \
+-alias $HOSTNAME.example.com \
+-keystore /opt/ibm/ldap/V6.3.1/appsrv/profiles/TDSWebAdminProfile/IDSKeystores/trust.jks \
+-storepass passw0rd</code></pre></td>
+</tr>
+<tr>
+<td><p>sdsm</p>
+<p>sdss</p></td>
+<td><p>Just check that only the CA certificate exists in truststore</p>
+<pre><code>/opt/ibm/ldap/V6.3.1/appsrv/java/bin/keytool \
+-list \
+-keystore /opt/ibm/ldap/V6.3.1/appsrv/profiles/TDSWebAdminProfile/IDSKeystores/trust.jks \
+-storepass passw0rd</code></pre></td>
+</tr>
+</tbody>
+</table>
+<h3 id="managing-web-administration-tool">Managing Web Administration Tool</h3>
+<h4 id="create-some-dses-that-webadmin-requires-to-manage-the-dit">Create some DSE's that WebAdmin requires to manage the DIT</h4>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th><p><strong>Server</strong></p></th>
+<th><p><strong>Task</strong></p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><p>sdsm</p>
+<p>sdss</p></td>
+<td><p>Realm template user</p>
+<pre><code>cat &gt; /tmp/create-template-user.ldif &lt;&lt; EOF
+cn=template-user,o=sample
+javaSerializedData=NOT ASCII
+objectClass=top
+objectClass=javaContainer
+objectClass=javaObject
+objectClass=javaSerializedObject
+javaClassNames=com.ibm.ldap.admin.usrAdmin.TemplateContainer
+javaClassNames=java.lang.Object
+javaClassNames=java.io.Serializable
+javaClassName=com.ibm.ldap.admin.usrAdmin.TemplateContainer
+cn=template-user
+EOF
+idsldapadd -D cn=root -w passw0rd -i /tmp/create-template-user.ldif</code></pre></td>
+</tr>
+<tr>
+<td><p>sdsm</p>
+<p>sdss</p></td>
+<td><p>Create a SDS realm</p>
+<pre><code>cat &gt; /tmp/create-realm.ldif &lt;&lt; EOF
+cn=sample,o=sample
+cn=sample
+ibm-realmAdminGroup=cn=sample,o=sample
+ibm-realmGroupContainer=ou=Groups,o=sample
+ibm-realmUserContainer=o=sample
+ibm-realmUserSearchFilter=(objectClass=person)
+ibm-realmUserTemplate=cn=template-user,o=sample
+objectclass=ibm-realm
+objectclass=ibm-staticGroup
+objectclass=top
+EOF
+idsldapadd -D cn=root -w passw0rd -i /tmp/create-realm.ldif</code></pre></td>
+</tr>
+</tbody>
+</table>
+<h4 id="first-time-configuration">First time configuration</h4>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th><p><strong>Server</strong></p></th>
+<th><p><strong>Task</strong></p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><p>sdsm</p>
+<p>sdss</p></td>
+<td><h4 id="change-default-password-for-superadmin-and-add-a-sds-instance">Change default password for superadmin, and add a SDS instance</h4>
+<ul>
+<li>Open <a href="http://sdsm.example.com:12100/IDSWebApp/IDSjsp/Login.jsp">http://sdsm.example.com:12100/IDSWebApp/IDSjsp/Login.jsp</a>, and log in with superadmin:secret.</li>
+<li>Go to Console Administration &gt; Change console administrator password, and define a new password.</li>
+<li>Console administration &gt; Manage console properties &gt; SSL key database, and define full path for the keystore, and trust store created above, and click on OK.</li>
+<li>Go to Console Administration &gt; Manage console servers, and add a server with the</li>
+</ul>
+<ul>
+<li>Label: sdsm</li>
+<li>Hostname: sdsm.example.com</li>
+<li>Port: 636</li>
+<li>Enable SSL encryption: [checked]</li>
+</ul>
+<p>And click on OK, and add the remaining servers the same way.</p>
+<ul>
+<li>Logout, and now you can log into the sdsm profile, using cn=root, and passw0rd.</li>
+</ul></td>
+</tr>
+</tbody>
+</table>
+<h3 id="create-sysv-script-for-ids-web-administration-tool">Create SysV script for IDS Web Administration Tool</h3>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th><p><strong>Server</strong></p></th>
+<th><p><strong>Task</strong></p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><p>sdsm</p>
+<p>sdss</p></td>
+<td><pre><code>/opt/ibm/ldap/V6.3.1/appsrv/bin/wasservice.sh \
+-add tdsWebAdministrationTool \
+-serverName server1 \
+-profilePath /opt/ibm/ldap/V6.3.1/appsrv/profiles/TDSWebAdminProfile</code></pre>
+<p>If you want to disable automatic start of the service at boot</p>
+<pre><code>chkconfig tdsWebAdministrationTool_was.init off</code></pre></td>
+</tr>
+</tbody>
+</table>
+<h1 id="sds-performance-optimization">SDS performance optimization</h1>
+<p>SDS has its own tool to analyse its usage, and optimize both SDS, and the DB2 instance. Ref knowledge center chapter regarding <a href="https://www-01.ibm.com/support/knowledgecenter/SSVJJU_6.3.1/com.ibm.IBMDS.doc_6.3.1/concept/c_tg_perf_tune_tool.html">The performance tuning tool</a>.</p>
+<p>And for more information about tuning please refer to <a href="https://www-01.ibm.com/support/knowledgecenter/SSVJJU_6.3.1/com.ibm.IBMDS.doc_6.3.1/concept/c_tg_tune_db2_ldap_cache.html">LDAP, and DB2 tuning chapter in the SDS Knowledge Center</a>, and for even more in depth knowledge I recommend the <a href="http://www.redbooks.ibm.com/abstracts/redp4258.html">Performance Tuning for IBM Security</a></p>
+<p><em>But in essence ...</em></p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th><p><strong>Server</strong></p></th>
+<th><p><strong>Task</strong></p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><p>sdsm</p>
+<p>sdss</p></td>
+<td><p>You should run basic performance tuning after the SDS environment have been completed, but before it's put in production. And afterwards at regular intervals.</p>
+<pre><code>cat &gt; /usr/local/bin/sds_basic_tuning.sh &lt;&lt; EOF
+#!/bin/sh
+for dsinst in \$(idsilist 2&gt;&amp;1 | grep -v &#39;Directory server instance(s):&#39;); do
+  if [ ! -f /home/\${dsinst}/idsslapd-\${dsinst}/logs/perftune_stat.log ]; then
+    su \$dsinst -c &quot;touch /home/\${dsinst}/idsslapd-\${dsinst}/logs/perftune_stat.log&quot;
+  fi
+  echo &quot;start SDS basic tuning, and turn on DB2 monitor switches&quot;
+  idsperftune -I \$dsinst -B -s -m || exit 1
+  echo &quot;wait 5 mins, and 5 seconds to capture one full database snapshot&quot;
+  sleep 305
+  echo &quot;update DB2 and SDS cache configuration settings, update perftune_input.conf&quot;
+  echo &quot;and turn off DB2 monitor switches&quot;
+  idsperftune -I \$dsinst -B -u -s -o || exit 1
+done
+EOF
+chgrp grrdbm01 /usr/local/bin/sds_basic_tuning.sh
+chmod 0750 /usr/local/bin/sds_basic_tuning.sh
+
+/usr/local/bin/sds_basic_tuning.sh</code></pre></td>
+</tr>
+<tr>
+<td><p>sdsm</p>
+<p>sdss</p></td>
+<td><p>Advanced tuning should only be run after the environment have been running for a while, and run it while  typical load have been reached. (And don’t run it too often)</p>
+<pre><code>cat &gt; /usr/local/bin/sds_advanced_tuning.sh &lt;&lt; EOF
+#!/bin/sh
+for dsinst in \$(idsilist 2&gt;&amp;1 | grep -v &#39;Directory server instance(s):&#39;); do
+  if [ ! -f /home/\${dsinst}/idsslapd-\${dsinst}/logs/perftune_stat.log ]; then
+    su \$dsinst -c &quot;touch /home/\${dsinst}/idsslapd-\${dsinst}/logs/perftune_stat.log&quot;
+  fi
+  echo &quot;start SDS advanced tuning, and turn on DB2 monitor switches&quot;
+  idsperftune -I \$dsinst -A -s -m || exit 1
+  echo &quot;wait 15 mins, and 5 seconds to capture one full database snapshot&quot;
+  sleep 905
+  echo &quot;update DB2 and SDS cache configuration settings, update perftune_input.conf&quot;
+  echo &quot;and turn off DB2 monitor switches&quot;
+  idsperftune -I \$dsinst -A -s -u -o || exit 1
+done
+EOF
+chgrp grrdbm01 /usr/local/bin/sds_advanced_tuning.sh
+chmod 0750 /usr/local/bin/sds_advanced_tuning.sh
+
+/usr/local/bin/sds_advanced_tuning.sh</code></pre></td>
+</tr>
+<tr>
+<td><p>sdsm</p>
+<p>sdss</p></td>
+<td><p><strong>A comment about group caching!</strong></p>
+<p>You should be aware that group cache size is not automatically updated. By default only 25 groups, and only 25,000 members are cached, and you should properly update <code>TDS_GROUP_CACHE</code>, and <code>TDS_GROUP_MEMBER </code>in <strong>/home/dsrdbm01/idsslapd-dsrdbm01/etc/perftune_input.conf</strong>, and rerun either <code>/usr/local/bin/sds_basic_tuning.sh</code>, or<code> /usr/local/bin/sds_advanced_tuning.sh</code></p>
+<p>Its mostly common to use either the OC groupOfNames, or groupOfUniqueNames, so a quick way to count the groups in the entire directory would be.</p>
+<pre><code>idsldapsearch -h sdsm.example.com -p 636 -Z -D cn=root -w passw0rd -s sub &quot;(|(objectClass=groupOfUniqueNames)(objectClass=groupOfNames))&quot; dn | grep -v ^$ | wc -l</code></pre>
+<p>By default <strong>idsperftune</strong> sets the entry cache size to 25% of the total number entries, so I suppose you should set the group cache size accordingly.</p></td>
+</tr>
+<tr>
+<td><p>sdsm</p>
+<p>sdss</p></td>
+<td><p>Create a crontab for root to schedule maintenance</p>
+<p><strong>Idsrunstats</strong>, and <strong>idsdbmaint</strong> is just SDS commands that runs DB2 runstats, and DB2 reorg.</p>
+<pre><code>cat &gt;&gt; ~/.crontab &lt;&lt; EOF
+# Run basic tuning Mon, Tue, Thu, and Fri at 8:30 AM
+30 8 * * 1,2,4-5 /usr/local/bin/sds_basic_tuning.sh
+# Run advanced tuning Wed at 8:30 AM
+30 8 * * 4 /usr/local/bin/sds_advanced_tuning.sh
+# Run daily runstat, and reorg of databases.
+0 0 * * 1-6 idsrunstats -I dsrdbm01 &amp;&amp; su - dsrdbm01 -c /usr/local/bin/db2_reorg_all.sh
+# Run weekly off line maintenance - DON&#39;T RUN THIS TASK AS THE SAME TIME ON ALL NODES
+0 0 * * 7 idsslapd -I dsrdbm01 -k &amp;&amp; idsdbmaint -I dsrdbm01 -i &amp;&amp; idsdbmaint -I dsrdbm01 -r &amp;&amp; idsslapd -I dsrdbm01
+EOF
+crontab ~/.crontab</code></pre>
+<p>NB: Obviously don’t run these cron jobs at the same time on both replication peers …</p></td>
+</tr>
+<tr>
+<td></td>
+<td><p><strong>Tuning caches directly</strong></p>
+<p>If you find that idsperftune doesn't increase the entry, filter, and group cache sufficiently, or you want to set up a external process to adjust cache sizes dynamically, then here's a few tricks.</p>
+<p>Firstly you can set group cache size as described above, and adding the idsperftune -E &lt;percent of entries to be cached&gt;, and -F &lt;total amount of filters cached&gt; switches in my scripts above.</p>
+<p>Alternatively you also retrieve cn=monitor attributes to check cache thresholds:</p>
+<pre><code>idsldapsearch -h sdsm.example.com -p 636 -Z -s base -b &quot;cn=monitor&quot; -D &quot;cn=root&quot; -w passw0rd &quot;(objectclass=*)&quot; | grep cache</code></pre>
+<p>If it for instance prints an output such as the one below, then when you compare <code>*_cache_size</code>, <code>*_cache_current</code>, and <code>*_cache_miss</code>, you can see for instance see the discrepancy between <code>entry_cache_size</code>, <code>entry_cache_current</code>, and <code>entry_cache_miss</code>.</p>
+<pre><code>filter_cache_size: 0
+filter_cache_current: 0
+filter_cache_hit: 0
+filter_cache_miss: 193770
+filter_cache_bypass_limit: 100
+entry_cache_size: 8000
+entry_cache_current: 8000
+entry_cache_hit: 3750668
+entry_cache_miss: 67861
+group_members_cache_size: 25
+group_members_cache_current: 25
+group_members_cache_hit: 2
+group_members_cache_miss: 319
+group_members_cache_bypass: 25000
+acl_cache: TRUE
+acl_cache_size: 25000
+cached_attribute_total_size: 0
+cached_attribute_configured_size: 0
+cached_attribute_auto_adjust: FALSE
+cached_attribute_auto_adjust_time: T000000
+cached_attribute_auto_adjust_time_interval: 2</code></pre>
+<p>You can then update the <strong>ibmslapd.conf</strong> directly through LDAP.</p>
+<pre><code>cat &gt; /tmp/set-caches.ldif &lt;&lt; EOF
+dn: cn=Front End, cn=Configuration
+changetype: modify
+replace: ibm-slapdEntryCacheSize
+# maximum number of elements in entry cache
+ibm-slapdEntryCacheSize: 100000
+-
+replace: ibm-slapdFilterCacheSize
+# maximum number of elements in search filter cache
+ibm-slapdFilterCacheSize: 10000
+
+dn: cn=Directory, cn=RDBM Backends, cn=IBM Directory, cn=Schemas, cn=Configuration
+changetype: modify
+replace: ibm-slapdGroupMembersCacheBypassLimit
+# maximum number of members in a group that can be cached
+ibm-slapdGroupMembersCacheBypassLimit: 100000
+-
+replace: ibm-slapdGroupMembersCacheSize
+# maximum number of groups in cache
+ibm-slapdGroupMembersCacheSize: 10000
+EOF
+idsldapmodify -h sdsm.example.com -p 636 -Z -D cn=root -w passw0rd -i /tmp/set-caches.ldif</code></pre>
+<p>Read the configuration</p>
+<pre><code>idsldapexop -h sdsm.example.com -p 636 -Z -D cn=root -w passw0rd -op readconfig -scope subtree &quot;cn=Front End, cn=Configuration&quot;
+
+idsldapexop -h sdsm.example.com -p 636 -Z -D cn=root -w passw0rd -op readconfig -scope subtree &quot;cn=Directory, cn=RDBM Backends, cn=IBM Directory, cn=Schemas, cn=Configuration&quot;</code></pre></td>
+</tr>
+<tr>
+<td><p>sdsm</p>
+<p>sdss</p></td>
+<td><p><strong>Enable attribute cache</strong></p>
+<p>This is properly also a good idea to enable.</p>
+<pre><code>cat &gt; /tmp/enable-attribute-cache.ldif &lt;&lt; EOF
+dn: cn=Directory, cn=RDBM Backends, cn=IBM Directory, cn=Schemas, cn=Configuration
+changetype: modify
+replace: ibm-slapdCachedAttributeAutoAdjust
+# Specifies if autonomic attribute caching is to be enabled.
+ibm-slapdCachedAttributeAutoAdjust: true
+-
+replace: ibm-slapdCachedAttributeAutoAdjustTime
+# Time to start autonomic attribute cache processing. 
+# Values are in the form of Thhmmss where hh is hours, 
+# mm is minutes and ss is seconds, using a 24 hour clock.
+ibm-slapdCachedAttributeAutoAdjustTime: T000000
+-
+replace: ibm-slapdCachedAttributeAutoAdjustTimeInterval
+# Specifies the time interval, in hours, for autonomic attribute 
+# cache processing.
+ibm-slapdCachedAttributeAutoAdjustTimeInterval: 2
+-
+replace: ibm-slapdCachedAttributeSize
+# Amount of memory, in kilobytes, that can be used by the attribute 
+# cache.  A value of 0 indicates not to use an attribute cache.
+ibm-slapdCachedAttributeSize: 1024
+EOF
+idsldapmodify -h sdsm.example.com -p 636 -Z -D cn=root -w passw0rd -i /tmp/enable-attribute-cache.ldif</code></pre>
+<p>Re-read the configuration</p>
+<pre><code>idsldapexop -h sdsm.example.com -p 636 -Z -D cn=root -w passw0rd -op readconfig -scope subtree &quot;cn=Directory, cn=RDBM Backends, cn=IBM Directory, cn=Schemas, cn=Configuration&quot;</code></pre></td>
+</tr>
+</tbody>
+</table>
+<h2 id="super-duper-performance-tuning-script">Super-duper performance tuning script</h2>
+<p>The script below somewhat summarizes how I recommend performing an initial performance tuning. The script is meant to be run before going live, but after populating the DIT with all initial DSE's, and should be run during a stress test.</p>
+<p>The script can also be run after go-live, but please run it during the most busy time of the day.</p>
+<p>The script will ramp up cache sizes, what to be cached, and DB2 performance.</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th><p><strong>Server</strong></p></th>
+<th><p><strong>Task</strong></p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><p>sdsm</p>
+<p>sdss</p></td>
+<td><pre><code>cat &gt; /usr/local/bin/sds_initial_performance_tuning.sh &lt;&lt; EOF
+#!/bin/sh
+
+if ! which idsldapsearch &gt; /dev/null; then
+ echo &quot;*** No idsldapsearch binary found in path&quot;
+ exit 1
+fi
+
+if ! which idsslapd &gt; /dev/null; then
+ echo &quot;*** No idsslapd binary found in path&quot;
+ exit 1
+fi
+
+USAGE=&quot;usage: \$0 -I instance -i &lt;hostname&gt; -p &lt;port&gt; [-Z] -D &lt;cn=root DN&gt; -w &lt;cn=root PW&gt; -c &lt;cache percent&gt; [-h]&quot;
+ 
+while getopts :I:i:p:ZD:w:c:h opt; do 
+ case \$opt in 
+  I) 
+   if [[ \$OPTARG = -* ]]; then 
+    ((OPTIND--)) 
+    continue 
+   fi 
+   INSTANCE=\$OPTARG
+   ;; 
+  i) 
+   if [[ \$OPTARG = -* ]]; then 
+    ((OPTIND--)) 
+    continue 
+   fi 
+   HOST=\$OPTARG
+   ;; 
+  p) 
+   if [[ \$OPTARG = -* ]]; then 
+    ((OPTIND--)) 
+    continue 
+   fi 
+   PORT=\$OPTARG 
+   ;;
+  Z)
+   SSL=&quot;-Z&quot;
+   ;;
+  D)
+   if [[ \$OPTARG = -* ]]; then 
+    ((OPTIND--)) 
+    continue 
+   fi 
+   BIND_DN=\$OPTARG
+   ;; 
+  w)
+   if [[ \$OPTARG = -* ]]; then 
+    ((OPTIND--)) 
+    continue 
+   fi 
+   BIND_PW=\$OPTARG
+   ;; 
+  c)
+   if [[ \$OPTARG = -* ]]; then 
+    ((OPTIND--)) 
+    continue 
+   fi 
+   CACHE_PERCENT=\$OPTARG
+   ;; 
+  h) 
+   echo \$USAGE 
+   exit 1 
+   ;; 
+ esac 
+done 
+
+if [ &quot;\$INSTANCE&quot; = &quot;&quot; ]; then echo; echo &quot;missing instance!&quot;; echo; echo \$USAGE; exit 1; fi
+if [ &quot;\$HOST&quot; = &quot;&quot; ]; then echo; echo &quot;missing hostname!&quot;; echo; echo \$USAGE; exit 1; fi
+if [ &quot;\$PORT&quot; = &quot;&quot; ]; then echo; echo &quot;missing port!&quot;; echo; echo \$USAGE; exit 1; fi
+if [ &quot;\$BIND_DN&quot; = &quot;&quot; ]; then echo &quot;missing bind DN!&quot;; echo; echo \$USAGE; exit 1; fi
+if [ &quot;\$BIND_PW&quot; = &quot;&quot; ]; then echo &quot;missing bind PW!&quot;; echo; echo \$USAGE; exit 1; fi
+if [ &quot;\$CACHE_PERCENT&quot; = &quot;&quot; ]; then echo &quot;missing cache percent!&quot;; echo; echo \$USAGE; exit 1; fi
+
+IDSLDAPSEARCH_CONNECTION_SWITCHES=&quot;-h \$HOST -p \$PORT \$SSL -D \$BIND_DN -w \$BIND_PW&quot;
+
+TOTAL_ENTRIES=\$(idsldapsearch \$IDSLDAPSEARCH_CONNECTION_SWITCHES -s sub &quot;(objectClass=*)&quot; dn | grep -v ^\$ | wc -l)
+echo &quot;*** total entries in instance, \$INSTANCE, counted to \$TOTAL_ENTRIES&quot;
+
+TOTAL_GROUPS=\$(idsldapsearch \$IDSLDAPSEARCH_CONNECTION_SWITCHES -s sub &quot;(|(objectClass=groupOfUniqueNames)(objectClass=groupOfNames))&quot; dn | grep -v ^\$ | wc -l)
+echo &quot;*** total groups in instance, \$INSTANCE, counted to \$TOTAL_GROUPS&quot;
+
+ENTRY_CACHE_SIZE=\$(awk &quot;BEGIN{percent = \$CACHE_PERCENT/100; entry_cache_size = \$TOTAL_ENTRIES * percent; print int(entry_cache_size + 0.5)}&quot;)
+echo &quot;*** entry cache size calculated to \$ENTRY_CACHE_SIZE&quot;
+
+GROUP_CACHE_SIZE=\$(awk &quot;BEGIN{percent = \$CACHE_PERCENT/100; group_cache_size = \$TOTAL_GROUPS * percent; print int(group_cache_size + 0.5)}&quot;)
+echo &quot;*** group cache size calculated to \$GROUP_CACHE_SIZE&quot;
+
+if [ ! -f /home/\$INSTANCE/idsslapd-\$INSTANCE/logs/perftune_stat.log ]; then
+  echo &quot;*** /home/\$INSTANCE/idsslapd-\$INSTANCE/logs/perftune_stat.log doesn&#39;t exist - creating empty file&quot;
+  su - \$INSTANCE -c &quot;touch /home/\$INSTANCE/idsslapd-\$INSTANCE/logs/perftune_stat.log&quot;
+fi
+
+echo &quot;*** setting TDS_GROUP_CACHE in /home/\$INSTANCE/idsslapd-\$INSTANCE/etc/perftune_input.conf to \$GROUP_CACHE_SIZE&quot;
+if grep ^TDS_GROUP_CACHE /home/\$INSTANCE/idsslapd-\$INSTANCE/etc/perftune_input.conf &gt; /dev/null; then
+  sed -i &quot;s/TDS_GROUP_CACHE=.*/TDS_GROUP_CACHE=\$GROUP_CACHE_SIZE/&quot; /home/\$INSTANCE/idsslapd-\$INSTANCE/etc/perftune_input.conf
+else
+  echo TDS_GROUP_CACHE=\$GROUP_CACHE_SIZE &gt;&gt; /home/\$INSTANCE/idsslapd-\$INSTANCE/etc/perftune_input.conf
+fi
+
+cat &gt; /tmp/set-caches.ldif &lt;&lt; EOF
+dn: cn=Front End, cn=Configuration
+changetype: modify
+replace: ibm-slapdEntryCacheSize
+# maximum number of elements in entry cache
+ibm-slapdEntryCacheSize: \$ENTRY_CACHE_SIZE
+-
+replace: ibm-slapdFilterCacheSize
+# maximum number of elements in search filter cache
+ibm-slapdFilterCacheSize: \$ENTRY_CACHE_SIZE
+-
+replace: ibm-slapdFilterCacheBypassLimit
+# don&#39;t impose a bypass limit on filter searches
+ibm-slapdFilterCacheBypassLimit: 0
+
+dn: cn=Directory, cn=RDBM Backends, cn=IBM Directory, cn=Schemas, cn=Configuration
+changetype: modify
+replace: ibm-slapdGroupMembersCacheBypassLimit
+# maximum number of members in a group that can be cached
+ibm-slapdGroupMembersCacheBypassLimit: 25000
+-
+replace: ibm-slapdGroupMembersCacheSize
+# maximum number of groups in cache
+ibm-slapdGroupMembersCacheSize: \$GROUP_CACHE_SIZE
+EOF
+
+echo &quot;*** setting entry cache size to \$ENTRY_CACHE_SIZE, filter cache size to \$ENTRY_CACHE_SIZE, and group cache size to \$GROUP_CACHE_SIZE&quot;
+idsldapmodify \$IDSLDAPSEARCH_CONNECTION_SWITCHES -i /tmp/set-caches.ldif
+
+echo &quot;*** re-read the configuration from ibmslapd.conf&quot;
+idsldapexop \$IDSLDAPSEARCH_CONNECTION_SWITCHES -op readconfig -scope subtree &quot;cn=Front End, cn=Configuration&quot;
+idsldapexop \$IDSLDAPSEARCH_CONNECTION_SWITCHES -op readconfig -scope subtree &quot;cn=Directory, cn=RDBM Backends, cn=IBM Directory, cn=Schemas, cn=Configuration&quot;
+
+cat &gt; /tmp/enable-attribute-cache.ldif &lt;&lt; EOF
+dn: cn=Directory, cn=RDBM Backends, cn=IBM Directory, cn=Schemas, cn=Configuration
+changetype: modify
+replace: ibm-slapdCachedAttributeAutoAdjust
+# Specifies if autonomic attribute caching is to be enabled.
+ibm-slapdCachedAttributeAutoAdjust: true
+-
+replace: ibm-slapdCachedAttributeAutoAdjustTime
+# Time to start autonomic attribute cache processing. 
+# Values are in the form of Thhmmss where hh is hours, 
+# mm is minutes and ss is seconds, using a 24 hour clock.
+ibm-slapdCachedAttributeAutoAdjustTime: T000000
+-
+replace: ibm-slapdCachedAttributeAutoAdjustTimeInterval
+# Specifies the time interval, in hours, for autonomic attribute 
+# cache processing.
+ibm-slapdCachedAttributeAutoAdjustTimeInterval: 2
+-
+replace: ibm-slapdCachedAttributeSize
+# Amount of memory, in kilobytes, that can be used by the attribute 
+# cache.  A value of 0 indicates not to use an attribute cache.
+ibm-slapdCachedAttributeSize: 1024
+EOF
+
+echo &quot;*** enabling attribute caching&quot;
+idsldapmodify \$IDSLDAPSEARCH_CONNECTION_SWITCHES -i /tmp/enable-attribute-cache.ldif
+
+echo &quot;*** re-read the configuration from ibmslapd.conf&quot;
+idsldapexop \$IDSLDAPSEARCH_CONNECTION_SWITCHES -op readconfig -scope subtree &quot;cn=Directory, cn=RDBM Backends, cn=IBM Directory, cn=Schemas, cn=Configuration&quot;
+
+echo &quot;*** start SDS advanced tuning, and turn on DB2 monitor switches&quot;
+idsperftune -A -E \$CACHE_PERCENT -F \$ENTRY_CACHE_SIZE -I \$INSTANCE -m -p \$PORT -s || exit 1
+
+echo &quot;*** wait 15 mins, and 5 seconds to capture one full database snapshot&quot;
+sleep 905
+
+echo &quot;*** update DB2 and SDS cache configuration settings, update perftune_input.conf&quot;
+echo &quot;and turn off DB2 monitor switches&quot;
+idsperftune -A -E \$CACHE_PERCENT -F \$ENTRY_CACHE_SIZE -I \$INSTANCE -o -p \$PORT -s -u || exit 1
+
+echo -n &quot;!!! restart ibmslapd, and DB2 for new parameters to take place? (Y/n) &quot;
+read ANSWER
+if [ &quot;\\$ANSWER&quot; == &quot;n&quot; ]; then
+  echo &quot;OK, but remember to restart both at a later point - ITS CRUCIAL!&quot;
+  exit 0
+fi
+
+idsslapd -I \$INSTANCE -k &amp;&amp; \
+su - \$INSTANCE -c &quot;db2 force application all &amp;&amp; db2stop force &amp;&amp; db2start&quot; &amp;&amp; \
+idsslapd -I \$INSTANCE
+EOF
+chmod +x /usr/local/bin/sds_initial_performance_tuning.sh</code></pre>
+<p>Run the script against the instance dsrdbm01</p>
+<pre><code>sds_initial_performance_tuning.sh -I dsrdbm01 -i $HOSTNAME.example.com -p 636 -Z -D cn=root -w passw0rd -c 50</code></pre></td>
+</tr>
+</tbody>
+</table>
+<h1 id="backup-and-restore">Backup, and restore</h1>
+<p>You have two backup methods, <em>basic</em>, and <em>enhanced</em>. AFAIK the only real advantage of enhanced is that you can initiate the backup remotely using ldapexop (LDAP EXtended OPerations) from the SDS client tools, and that it backs up the schema. But since it doesn't back up all required files such as your keystores, the directory encryption key, and instance list, then you still have to backup those files manually. So here's two scripts - 1st to <em>configure</em> backup of all instances, 2nd to <em>perform</em> backups of all instances.</p>
+<p>For more information about backup, and restore please refer to the <a href="https://www-01.ibm.com/support/knowledgecenter/SSVJJU_6.3.1.5/com.ibm.IBMDS.doc_6.3.1.5/ds_ag_srv_adm_backup_restore.html?lang=en">SDS Knowledge Center Backing up and restoring directory server</a>, and <a href="https://www-304.ibm.com/software/brandcatalog/ismlibrary/details?catalog.label=1TW10TD0H">IBM Tivoli® Directory Server backup using IBM Tivoli® Storage Manager</a><code>.</code></p>
+<h2 id="setup-backup">Setup backup</h2>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th><p><strong>Server</strong></p></th>
+<th><p><strong>Task</strong></p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><p>sdsm</p>
+<p>sdss</p></td>
+<td><p>Script to configure backup of all instances</p>
+<pre><code>cat &gt; /usr/local/bin/sds_initialize_backup_all.sh &lt;&lt; EOF
+#!/bin/sh
+
+BACKUP_DIR=/net/files/srv/backup/\$HOSTNAME
+
+for dsinst in \`idsilist 2&gt;&amp;1 | grep -v &#39;Directory server instance(s):&#39;\`; do
+  echo -n &quot;*** WARNING! This script will stop each instance during this initialization of backup configuration - Continue? (Y/n)&quot;
+  read ANSWER
+  if [ &quot;\$ANSWER&quot; == &quot;n&quot; ]; then
+        exit 1
+  fi
+  if [ -d \$BACKUP_DIR/\$dsinst ]; then
+    if ls \$BACKUP_DIR/\$dsinst\/\* &gt; /dev/null 2&gt;&amp;1; then
+      echo &quot;*** \$BACKUP_DIR/\$dsinst exists, and isn&#39;t empty - delete existing, and re-create? (Y/N)&quot;
+      read ANSWER
+      if [ &quot;\$ANSWER&quot; \!= &quot;n&quot; ]; then
+            echo &quot;*** deleting \$BACKUP_DIR/\$dsinst&quot;
+        rm -fr \$BACKUP_DIR/\$dsinst
+      else
+        exit 1
+      fi
+    fi
+  fi
+  echo &quot;*** creating backup directory&quot;
+  mkdir -p \$BACKUP_DIR/\$dsinst || exit 1
+  echo &quot;*** Stopping idsslapd for \$dsinst&quot;
+  idsslapd -k || exit 1
+  echo &quot;*** creating initial backup configuration for \$dsinst&quot;
+  idsdbback -I \$dsinst -k \$BACKUP_DIR/\$dsinst -n || exit 1
+  echo &quot;*** creating online backup configuration for \$dsinst&quot;
+  idsdbback -I \$dsinst -k \$BACKUP_DIR/\$dsinst -u -n || exit 1
+  echo &quot;*** starting idsslap for \$dsinst&quot;
+  idsslapd || exit 1
+done
+EOF
+chmod +x /usr/local/bin/sds_initialize_backup_all.sh</code></pre></td>
+</tr>
+<tr>
+<td><p>sdsm</p>
+<p>sdss</p></td>
+<td><p>Now run it for the first time on our default instance (WARNING this script will restart the instance after configuration):</p>
+<pre><code>/usr/local/bin/sds_initialize_backup_all.sh</code></pre></td>
+</tr>
+<tr>
+<td><p>sdsm</p>
+<p>sdss</p></td>
+<td><p>Create a script to perform backups</p>
+<pre><code>cat &gt; /usr/local/bin/sds_backup_all.sh &lt;&lt; EOF
+#!/bin/sh
+
+BACKUP_DIR=/net/files/srv/backup/\$HOSTNAME
+
+for dsinst in \`idsilist 2&gt;&amp;1 | grep -v &#39;Directory server instance(s):&#39;\`; do
+  if [ ! -d \$BACKUP_DIR/\$dsinst ]; then
+    echo &quot;*** \$BACKUP_DIR/\$dsinst doesn&#39;t exist - run /usr/local/bin/sds_initialize_backup_all.sh to initialize backup configuration for instance&quot;
+    exit 1
+  fi
+  echo &quot;*** starting online backup for \$dsinst&quot;
+  idsdbback -I \$dsinst -k \$BACKUP_DIR/\$dsinst -u -n
+  echo &quot;*** creating archive file of instance&quot;
+  tar --create --file=\${BACKUP_DIR}/\${dsinst}.tar --directory=/home/\${dsinst}/idsslapd-\${dsinst} adworkdir db2instance etc idsprofile logs tmp userprofile workdir
+done
+cp -fr /opt/ibm/ldap/idsinstinfo \$BACKUP_DIR
+EOF
+chmod +x /usr/local/bin/sds_backup_all.sh</code></pre></td>
+</tr>
+<tr>
+<td><p>sdsm</p>
+<p>sdss</p></td>
+<td><p>Configure cron to run backup to run every day at 6 AM</p>
+<pre><code>cat &gt;&gt; ~/.crontab &lt;&lt; EOT
+0 6 * * * /usr/local/bin/sds_backup_all.sh
+EOT
+crontab ~/.crontab</code></pre>
+<p>Make sure that your file backup completes before 6 AM.</p></td>
+</tr>
+</tbody>
+</table>
+<h2 id="how-to-restore">How to restore</h2>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th><p><strong>Server</strong></p></th>
+<th><p><strong>Task</strong></p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><p>sdsm</p>
+<p>sdss</p></td>
+<td><p>Stop ibmslapd if running</p>
+<pre><code>idsslapd -I dsrdbm01 -k</code></pre>
+<p>Extract the etc directory from the tarball, so we get the correct configuration files, certificates, keys etc before restoring the database</p>
+<pre><code>tar --extract --file=/net/files/srv/backup/${HOSTNAME}/dsrdbm01.tar --directory=/home/dsrdbm01/idsslapd-dsrdbm01 etc</code></pre>
+<p>Restore the database</p>
+<pre><code>idsdbrestore -I dsrdbm01 -r -k /net/files/srv/backup/${HOSTNAME}/dsrdbm01 -n </code></pre>
+<p>And finally start ibmslapd again</p>
+<pre><code>idsslapd -I dsrdbm01</code></pre></td>
+</tr>
+</tbody>
+</table>
+<h1 id="other-tips-tricks-and-best-practices">Other tips, tricks, and best practices</h1>
+<h2 id="enable-log-rotation">Enable log rotation</h2>
+<p>We'll just use the default log rotation tool in Linux</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th><p><strong>Server</strong></p></th>
+<th><p><strong>Task</strong></p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><p>sdsm</p>
+<p>sdss</p></td>
+<td><pre><code>cat &gt; /etc/logrotate.d/dsrdbm01 &lt;&lt; EOF
+/home/dsrdbm01/idsslapd-dsrdbm01/logs/adminaudit.log /home/dsrdbm01/idsslapd-dsrdbm01/logs/bulkload.log /home/dsrdbm01/idsslapd-dsrdbm01/logs/db2cli.log /home/dsrdbm01/idsslapd-dsrdbm01/logs/db2clicmds.log /home/dsrdbm01/idsslapd-dsrdbm01/logs/ibmdiradm.log /home/dsrdbm01/idsslapd-dsrdbm01/logs/ibmslapd.log /home/dsrdbm01/idsslapd-dsrdbm01/logs/idstools.log /home/dsrdbm01/idsslapd-dsrdbm01/logs/lostandfound.log {
+    compress
+    daily
+    dateext
+    maxage 365
+    rotate 365
+    missingok
+    create 640 dsrdbm01 grrdbm01
+    su dsrdbm01 grrdbm01
+}
+
+EOF</code></pre></td>
+</tr>
+</tbody>
+</table>
+<h2 id="multi-threaded-replication">Multi-threaded replication</h2>
+<p>If you need to replicate large amount of entries, then switching to a multi-thread replication method will improve performance significantly over the default single-threaded method - but it will also make the replication process less error tolerant, as replication will freeze if <em>any</em> problems occurs, and an operator needs to force replication to start again (see below).</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th><p><strong>Server</strong></p></th>
+<th><p><strong>Task</strong></p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><p>sdsm</p></td>
+<td><p>Enabling multi-threaded replication</p>
+<pre><code>cat &gt; /tmp/enable-multithreaded-replication.ldif &lt;&lt; EOF
+# Create a replication agreements to the servers in the replication group
+dn: cn=sdss,ibm-replicaServerId=sdsm,ibm-replicaGroup=default,o=sample
+changetype: modify
+add: ibm-replicaconsumerconnections
+ibm-replicaconsumerconnections: 2
+-
+add: ibm-replicamethod
+ibm-replicamethod: 2
+
+dn: cn=sdsm,ibm-replicaServerId=sdss,ibm-replicaGroup=default,O=SAMPLE
+changetype: modify
+add: ibm-replicaconsumerconnections
+ibm-replicaconsumerconnections: 2
+-
+add: ibm-replicamethod
+ibm-replicamethod: 2
+EOF
+idsldapmodify -h sdsm.example.com -p 636 -Z -D cn=root -w passw0rd -i /tmp/enable-multithreaded-replication.ldif</code></pre></td>
+</tr>
+<tr>
+<td><p>sdsm</p></td>
+<td><p>Propagate replication topology to sdss</p>
+<pre><code>idsldapexop -h sdsm.example.com -p 636 -Z -D cn=root -w passw0rd -op repltopology -rc o=sample</code></pre></td>
+</tr>
+<tr>
+<td><p>sdsm</p></td>
+<td><p>Restart servers</p>
+<p>You have to restart the servers to make the effect take place.</p>
+<pre><code>idsslapd -k
+idsslapd</code></pre></td>
+</tr>
+<tr>
+<td><p>sdsm</p></td>
+<td><p>Forcing replication</p>
+<p>Multi-threaded replication is happening asynchronously, so if you want to force a replication to start, then run the following command.</p>
+<pre><code>idsldapexop -h sdsm.example.com -p 636 -Z -D cn=root -w passw0rd -op controlrepl -action replnow -rc o=sample</code></pre></td>
+</tr>
+</tbody>
+</table>
+<h2 id="disable-anonymous-binds">Disable anonymous binds</h2>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th><p><strong>Server</strong></p></th>
+<th><p><strong>Task</strong></p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><p>sdsm</p></td>
+<td><p>If you require that any query must be authenticated, then create the following configuration change.</p>
+<pre><code>cat &gt; /tmp/restrict-anon-access.ldif &lt;&lt; EOF
+dn: cn=Connection Management,cn=Front End, cn=Configuration 
+changetype: modify 
+replace: ibm-slapdAllowAnon 
+ibm-slapdAllowAnon: FALSE
+EOF
+idsldapmodify -h sdsm.example.com -p 636 -Z -D cn=root -w passw0rd -f /tmp/restrict-anon-access.ldif</code></pre></td>
+</tr>
+<tr>
+<td><p>sdsm</p>
+<p>sdss</p></td>
+<td><p>Restart (both) servers</p>
+<p>It isn't sufficient to just reread the configuration, but you have to restart the daemons</p>
+<pre><code>idsslapd -k
+idsslapd</code></pre></td>
+</tr>
+</tbody>
+</table>
+<h2 id="allow-binds-with-only-username">Allow binds with only username</h2>
+<p>A DN is a long string to remember when binding. So you can chose an attribute to which to bind with instead. So setup SDS so that users can use their uid value as bind DN rather than their entire DN.</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th><p><strong>Server</strong></p></th>
+<th><p><strong>Task</strong></p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><p>sdsm</p></td>
+<td><pre><code>cat &gt;&gt; /tmp/setBindAttr.ldif &lt;&lt; EOF
+# Configuring an attribute with a unique value for bind operations
+dn: cn=Configuration
+changetype: modify
+add: ibm-slapdUniqueAttrForBindWithValue
+ibm-slapdUniqueAttrForBindWithValue: uid
+EOF
+idsldapmodify -h sdsm.example.com -p 636 -Z -D cn=root -w passw0rd -f /tmp/setBindAttr.ldif</code></pre></td>
+</tr>
+<tr>
+<td><p>sdsm</p></td>
+<td><p>And if you're using a replication partner you need to do add this to the configuration as well there</p>
+<pre><code>idsldapmodify -h sdss.example.com -p 636 -Z -D cn=root -w passw0rd -f /tmp/setBindAttr.ldif</code></pre></td>
+</tr>
+<tr>
+<td><p>sdsm</p>
+<p>sdss</p></td>
+<td><p>Restart (both) servers</p>
+<pre><code>idsslapd -k
+idsslapd</code></pre></td>
+</tr>
+<tr>
+<td><p>sdsm</p></td>
+<td><p>Let's test.</p>
+<pre><code>idsldapsearch -h sdsm.example.com -p 636 -Z -D root -w passw0rd -b &quot;&quot; -s sub &quot;(objectclass=organization)&quot;</code></pre></td>
+</tr>
+</tbody>
+</table>
+<h2 id="group-membership-attribute">Group membership attribute</h2>
+<p>Typically you define members of a group by creating a group DSE, and adding <code>uniqueMember</code>, or <code>member</code> attributes, depending on which objectclass the DSE is using, i.e. <code>groupOfUniqueNames</code> or <code>groupOfNames</code> - <em>You can use both with the same DSE, but typically you only use one of them</em>.</p>
+<p>The values of member attributes can be the DNs to any DSE, but typically you either define a DN to a user or a group DSE.</p>
+<p>Now if you have a user DSE, which is a member of a group DSE, and that group DSE is a member of another group DSE, which is then a member of another group DSE etc-etc, then if an application needs to look up all the groups that a user DSE is a member of, then it must intelligently follow all references to groups, that the user DSE is a member of, and all references to groups that those groups are members of. This means that an application will often need to perform perhaps a 100 queries to look up a single user’s group memberships!</p>
+<p>This is a performance killer, which is a design problem of LDAP. Except for Active Directory most LDAP server have various solutions on how to solve this, and here is how to solve it in SDS.</p>
+<h3 id="how-to-configure-activate">How to configure activate</h3>
+<p>So the solution is to configure SDS to index group memberships automatically, so that the group memberships appears as the attribute <code>ibm-allGroups</code> on the user DSE.</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th><p><strong>Server</strong></p></th>
+<th><p><strong>Task</strong></p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><p>sdsm</p></td>
+<td><p>So create some user DSEs - <strong>userA</strong>, and <strong>userB</strong></p>
+<pre><code>cat &gt;&gt; /tmp/createUserAandB.ldif &lt;&lt; EOF
+cn: userA
+objectclass: top
+objectclass: person
+objectclass: organizationalPerson
+sn: A
+
+dn: cn=userB,ou=Austin,O=SAMPLE
+cn: userB
+objectclass: top
+objectclass: person
+objectclass: organizationalPerson
+sn: B
+EOF
+idsldapmodify -h sdsm.example.com -p 636 -Z -D cn=root -w passw0rd -f /tmp/createUserAandB.ldif</code></pre></td>
+</tr>
+<tr>
+<td><p>sdsm</p></td>
+<td><p>Then create a group DSE, <strong>groupA</strong>, that <strong>userA</strong> is a direct member of:</p>
+<pre><code>cat &gt;&gt; /tmp/createGroupA.ldif &lt;&lt; EOF
+dn: cn=groupA,ou=Groups,O=SAMPLE
+cn: groupA
+objectclass: top
+objectclass: groupOfNames
+member: cn=userA,ou=Austin,O=SAMPLE
+EOF
+idsldapmodify -h sdsm.example.com -p 636 -Z -D cn=root -w passw0rd -f /tmp/createGroupA.ldif</code></pre></td>
+</tr>
+<tr>
+<td><p>sdsm</p></td>
+<td><p>Then finally create a group DSE, <strong>groupB</strong>, that both <strong>groupA</strong>, and <strong>userB</strong> is a direct member of</p>
+<pre><code>cat &gt;&gt; /tmp/createGroupB.ldif &lt;&lt; EOF
+dn: cn=groupB,ou=Groups,O=SAMPLE
+cn: groupB
+objectclass: top
+objectclass: groupOfNames
+objectclass: ibm-nestedGroup
+ibm-memberGroup: cn=groupA,ou=Groups,O=SAMPLE
+member: cn=userB,ou=Austin,O=SAMPLE
+idsldapmodify -h sdsm.example.com -p 636 -Z -D cn=root -w passw0rd -f /tmp/createGroupB.ldif</code></pre></td>
+</tr>
+</tbody>
+</table>
+<p>Notice how groupB have the additional lines?</p>
+<pre><code>objectclass=ibm-nestedGroup
+ibm-memberGroup: cn=groupA,ou=Groups,O=SAMPLE</code></pre>
+<p>These tell SDS to index <em>direct</em> members as well as <em>indirect</em> members thus making <strong>userA</strong> an indirect member of <strong>groupB</strong> through <strong>groupA</strong>. The OC <code>ibm-nestedGroup</code> allows the use of the attribute, <code>ibm-memberGroup</code>, where the values are other groups, that are members of this group.</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th><p><strong>Server</strong></p></th>
+<th><p><strong>Task</strong></p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><p>sdsm</p></td>
+<td><p>The following query of <strong>userA</strong> now shows with the attribute <code>ibm-allGroups</code>, that <strong>userA</strong> is both member of <strong>groupA</strong>, and <strong>groupB</strong>:</p>
+<pre><code>idsldapsearch -h sdsm.example.com -p 636 -Z -D cn=root -w passw0rd -b o=sample &quot;(cn=userA)&quot; ibm-allGroups</code></pre>
+<p>Output:</p>
+<pre><code>cn=userA,ou=Austin,O=SAMPLE
+ibm-allGroups=cn=groupA,ou=Groups,O=SAMPLE
+ibm-allGroups=cn=groupB,ou=Groups,O=SAMPLE</code></pre></td>
+</tr>
+</tbody>
+</table>
+<p>So now the application only needs to make a single query to list all the groups that a user is a member of.</p>
+<p>This indexing also works the other way - i.e. for instance for a group DSE the <code>member</code> or <code>uniqueMember</code> attribute only shows the direct members of the group. But using <code>ibm-nestedGroup</code> OC if you want to see all indirect members of a group, then you can ask the query to return the <code>ibm-allMembers</code> attribute.</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th><p><strong>Server</strong></p></th>
+<th><p><strong>Task</strong></p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><p>sdsm</p></td>
+<td><pre><code>idsldapsearch -h sdsm.example.com -p 636 -Z -D cn=root -w passw0rd -b o=sample &quot;(cn=groupB)&quot; ibm-allMembers</code></pre>
+<p>Output:</p>
+<pre><code>cn=groupB,ou=Groups,O=SAMPLE
+ibm-allMembers=cn=userB,ou=Austin,O=SAMPLE
+ibm-allMembers=cn=userA,ou=Austin,O=SAMPLE</code></pre></td>
+</tr>
+</tbody>
+</table>
+<p>You might argue that its cumbersome that you have to use one attribute (<code>member</code>, <code>uniqueMember</code>) to add <em>user</em> DSEs as members of a group, and another attribute (<code>ibm-memberGroup</code>) to add <em>group</em> DSEs as members of a group, but thats how its designed. For any application provisioning the DSE's in the directory it should be an easy task to configure it to distinguish between the types of DSE's, and for applications using the directory as clients, then its easy to configure, as shown in the next section.</p>
+<h2 id="configuring-an-application-to-use-group-membership-attribute.">Configuring an application to use group membership attribute.</h2>
+<p>I’m going to use WebSphere Application Server as an example, because its configured very elegantly in here.</p>
+<ul>
+<li>Log into your admin console</li>
+<li>Go to Global security &gt; Federated repositories &gt; &lt;federated LDAP repository&gt; &gt; Group attribute definition</li>
+<li>Set value for “Name of group membership attribute” to ibm-allGroups</li>
+<li>Set the radio button to “Nested - Contains direct members and members nested within subgroups of this group”</li>
+<li>Click on “Apply”</li>
+<li>Click on “Member attributes”</li>
+<li>Click on “New”</li>
+<li>Set the value for “Name of member attribute” to ibm-allMembers</li>
+<li>Leave “Object class” empty</li>
+<li>Set the radio button to “Nested - Contains direct members and members nested within subgroups of this group”</li>
+<li>Click on OK</li>
+<li>Click on Save</li>
+<li>Restart WAS cell</li>
+</ul>
+<p>Now you have configure WAS VMM to only look up a user's groupmemberships using one query, and one query to lookup the members of a group.</p>
+<p>The corresponding python commands for wsadmin are:</p>
+<pre><code>AdminTask.setIdMgrLDAPGroupConfig(&#39;[-id &lt;federated LDAP repository&gt; -name ibm-allGroups -scope nested]&#39;)
+AdminTask.addIdMgrLDAPGroupMemberAttr(&#39;[-id &lt;federated LDAP repository&gt; -name ibm-allMembers -objectClass -scope nested]&#39;)
+AdminConfig.save()</code></pre>
+<h2 id="setting-password-policies">Setting password policies</h2>
+<p>SDS isn't able to set very complicated policies out of box (see <a href="https://www-01.ibm.com/support/knowledgecenter/SSVJJU_6.3.1/com.ibm.IBMDS.doc_6.3.1/admin_gd195.htm%23eal4?lang=en">User password policy settings</a>). However in Appendix J, you can read how to install an enhanced password policy plugin. But let me just take you through the basics of the out of box features.</p>
+<h3 id="enable-password-policies">Enable password policies</h3>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th><p><strong>Server</strong></p></th>
+<th><p><strong>Task</strong></p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><p>sdsm</p></td>
+<td><p>First you must enable password policies globally (You can also create specific policies that you associate with groups, but I'll show that later)</p>
+<pre><code>cat &gt; /tmp/enablePwdPolicy.ldif &lt;&lt; EOF
+# Enable password policies
+dn: cn=pwdpolicy,CN=IBMPOLICIES
+changetype: modify
+replace: ibm-pwdPolicy
+ibm-pwdPolicy: TRUE
+EOF
+idsldapmodify -h sdsm.example.com -p 636 -Z -D cn=root -w passw0rd -i /tmp/enablePwdPolicy.ldif</code></pre></td>
+</tr>
+</tbody>
+</table>
+<h3 id="global-policy">Global policy</h3>
+<p>So when thats done, lets play with the policies.</p>
+<ul>
+<li>Let set a minimum length to 8 characters</li>
+</ul>
+<ul>
+<li>It will expire after 5184000 secs (60 days)</li>
+<li>Users can reuse a password after 6 changes</li>
+<li>Password must contain at least 2 alphabetical characters</li>
+<li>Password must contain at least 1 "special" character</li>
+<li>Password only allows two consecutive occurrences of the same character</li>
+</ul>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th><p><strong>Server</strong></p></th>
+<th><p><strong>Task</strong></p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><p>sdsm</p></td>
+<td><pre><code>cat &gt; /tmp/setPwdPolicy.ldif &lt;&lt; EOF
+# Enable password policies, password lockout, and 
+dn: cn=pwdpolicy,CN=IBMPOLICIES
+changetype: modify
+replace: pwdMinLength
+pwdMinLength: 8
+-
+replace: pwdMaxAge
+pwdMaxAge: 5184000
+-
+replace: pwdInHistory
+pwdInHistory: 6
+-
+replace: passwordMinAlphaChars
+passwordMinAlphaChars: 2
+-
+replace: passwordMinOtherChars
+passwordMinOtherChars: 1
+-
+replace: passwordMaxConsecutiveRepeatedChars
+passwordMaxConsecutiveRepeatedChars: 2
+EOF
+idsldapmodify -h sdsm.example.com -p 636 -Z -D cn=root -w passw0rd -i /tmp/setPwdPolicy.ldif</code></pre></td>
+</tr>
+</tbody>
+</table>
+<h3 id="prevent-brute-force-attacks">Prevent brute-force attacks</h3>
+<p>Let see if we can't prevent brute-force attacks on users.</p>
+<p>This LDIF will ...</p>
+<ul>
+<li>allow 3 failed authentication attempts</li>
+<li>lock a user's password when exceeding pwdMaxFailure value</li>
+<li>release the lock after 600 seconds</li>
+</ul>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th><p><strong>Server</strong></p></th>
+<th><p><strong>Task</strong></p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><p>sdsm</p></td>
+<td><pre><code>cat &gt; /tmp/preventBruteForceAttacks.ldif &lt;&lt; EOF
+dn: cn=pwdpolicy,CN=IBMPOLICIES
+changetype: modify
+replace: pwdMaxFailure
+pwdMaxFailure: 3
+-
+replace: pwdLockout
+pwdLockout: TRUE
+-
+replace: pwdLockoutDuration
+pwdLockoutDuration: 600
+-
+EOF
+idsldapmodify -h sdsm.example.com -p 636 -Z -D cn=root -w passw0rd -i /tmp/preventBruteForceAttacks.ldif</code></pre></td>
+</tr>
+</tbody>
+</table>
+<h3 id="group-bound-policies">Group bound policies</h3>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th><p><strong>Server</strong></p></th>
+<th><p><strong>Task</strong></p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><p>sdsm</p></td>
+<td><p>Lets create another policy for just for service accounts where we won't expire passwords, but will require stronger ones.</p>
+<pre><code>cat &gt; /tmp/createServiceAccountPwdPolicy.ldif &lt;&lt; EOF
+dn: cn=serviceAccounts,cn=ibmpolicies
+objectclass: container
+objectclass: ibm-pwdPolicyExt
+objectclass: pwdPolicy
+objectclass: top
+cn: serviceAccounts
+ibm-pwdPolicy: true
+passwordMaxConsecutiveRepeatedChars: 0
+passwordMaxRepeatedChars: 1
+passwordMinAlphaChars: 2
+passwordMinDiffChars: 2
+passwordMinOtherChars: 3
+pwdAttribute: userPassword
+pwdInHistory: 30
+pwdMaxAge: 0
+pwdMaxFailure: 0
+pwdMinLength: 12
+EOF
+idsldapadd -h sdsm.example.com -p 636 -Z -D cn=root -w passw0rd -i /tmp/createServiceAccountPwdPolicy.ldif</code></pre></td>
+</tr>
+<tr>
+<td><p>sdsm</p></td>
+<td><p>Create a service accounts group</p>
+<pre><code>cat &gt; /tmp/createServiceAccountGroup.ldif &lt;&lt; EOF
+dn: cn=serviceAccounts,ou=groups,O=EXAMPLE
+objectClass: groupOfNames
+objectClass: top
+cn: serviceAccounts
+member: cn=ldapbind,ou=DSA,O=EXAMPLE
+EOF
+idsldapadd -h sdsm.example.com -p 636 -Z -D cn=root -w passw0rd -i /tmp/createServiceAccountGroup.ldif</code></pre></td>
+</tr>
+<tr>
+<td><p>sdsm</p></td>
+<td><p>Add the password policy above to the group</p>
+<pre><code>cat &gt; /tmp/addPolicyToGroup.ldif &lt;&lt; EOF
+dn: cn=serviceAccounts,ou=groups,O=EXAMPLE
+changetype: modify
+add: ibm-pwdGroupPolicyDN                                               ibm-pwdGroupPolicyDN: cn=serviceAccounts,cn=ibmpolicies
+EOF
+idsldapmodify -k -h sdsm.example.com -p 636 -Z -D cn=root -w passw0rd -i /tmp/addPolicyToGroup.ldif</code></pre></td>
+</tr>
+</tbody>
+</table>
+<h2 id="restricting-access-using-access-control-lists">Restricting access using "Access Control Lists"</h2>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th><p><strong>Server</strong></p></th>
+<th><p><strong>Task</strong></p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><p>sdsm</p></td>
+<td><p>By default SDS allow anonymous access to read all normal, system, and restricted attributes, but lets say that you only want to authenticated users to be able to read any data.</p>
+<pre><code>cat &gt;&gt; /tmp/acl-restrict-read-to-authenticated-users.ldif &lt;&lt; EOF
+dn: o=sample
+changetype: modify 
+add: aclEntry
+aclentry: group: cn=Authenticated:normal:rsc:system:rsc:restricted:rsc
+EOF
+idsldapmodify -h sdsm.example.com -p 636 -Z -D cn=root -w passw0rd -f /tmp/acl-restrict-read-to-authenticated-users.ldif</code></pre></td>
+</tr>
+<tr>
+<td><p>sdsm</p></td>
+<td><p>Now you find out that you actually only want to allow a specific group to be able to read data.</p>
+<pre><code>cat &gt;&gt; /tmp/acl-restrict-read-to-group.ldif &lt;&lt; EOF
+# Create LDAPSupporters group, and make Henry the owner, and Kyle a member
+dn: cn=LDAPSupporters ,ou=Groups,o=sample
+changetype: add
+objectclass: top
+objectclass: groupOfNames
+description: LDAP Supporters
+cn: LDAPSupporters
+owner: cn=Henry Nguyen,ou=Austin,o=sample
+member: cn=Kyle Nguyen,ou=Austin,o=sample
+
+# Replace all current ACLs with one new that defines that only LDAPAdmins can read data
+dn: o=sample
+changetype: modify 
+replace: aclEntry
+aclentry: group:CN=LDAPSUPPORTERS,OU=GROUPS,O=SAMPLE:normal:rsc:system:rsc:restricted:rsc
+EOF
+idsldapmodify -h sdsm.example.com -p 636 -Z -D cn=root -w passw0rd -f /tmp/acl-restrict-read-to-group.ldif</code></pre></td>
+</tr>
+<tr>
+<td><p>sdsm</p></td>
+<td><p>Well you might still want to permit users to read their own data.</p>
+<pre><code>cat &gt;&gt; /tmp/acl-allow-users-to-read-own-data.ldif &lt;&lt; EOF
+# Allow an authenticated user to read the user&#39;s own data
+dn: o=sample
+changetype: add
+aclentry: access-id:CN=THIS:normal:rsc:system:rsc:restricted:rsc
+EOF
+idsldapmodify -h sdsm.example.com -p 636 -Z -D cn=root -w passw0rd -f /tmp/acl-allow-users-to-read-own-data.ldif</code></pre></td>
+</tr>
+<tr>
+<td><p>sdsm</p></td>
+<td><p>And perhaps it would be cool if users could also change their own password.</p>
+<pre><code>cat &gt;&gt; /tmp/acl-allow-users-to-change-password.ldif &lt;&lt; EOF
+# Replace current CN=THIS with an ACL that also include write access to the userPassword attribute.
+dn: o=sample
+changetype: modify
+delete: aclEntry
+aclentry: access-id:CN=THIS:normal:rsc:system:rsc:restricted:rsc
+-
+add: aclEntry
+aclentry: access-id:CN=THIS:normal:rsc:system:rsc:restricted:rsc:at.userPassword:rwsc
+EOF
+idsldapmodify -h sdsm.example.com -p 636 -Z -D cn=root -w passw0rd -f /tmp/acl-allow-users-to-change-password.ldif</code></pre></td>
+</tr>
+<tr>
+<td><p>sdsm</p></td>
+<td><p>And finally lets also create a administrative group that is allowed to manage the whole o=sample suffix.</p>
+<pre><code>cat &gt;&gt; /tmp/acl-create-administrative-group.ldif &lt;&lt; EOF
+# Create LDAPAdmins group, and make Henry the owner, and member
+dn: cn=LDAPAdmins,ou=Groups,o=sample
+changetype: add
+objectclass: top
+objectclass: groupOfNames
+description: LDAP Administrators
+cn: LDAPAdmins
+owner: cn=Henry Nguyen,ou=Austin,o=sample
+member: cn=Henry Nguyen,ou=Austin,o=sample
+
+# Replace all current ACLs with a new that defines only LDAPAdmins can read data
+dn: o=sample
+changetype: modify 
+add: aclEntry
+aclentry: group:CN=LDAPADMINS,OU=GROUPS,O=SAMPLE:system:rsc:restricted:rwsc:object:ad:normal:rwsc:sensitive:rwsc:critical:rwsc
+EOF
+idsldapmodify -h sdsm.example.com -p 636 -Z -D cn=root -w passw0rd -f /tmp/acl-create-administrative-group.ldif</code></pre></td>
+</tr>
+</tbody>
+</table>
+<h2 id="enable-audit-logging">Enable audit logging</h2>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th><p><strong>Server</strong></p></th>
+<th><p><strong>Task</strong></p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><p>sdsm</p></td>
+<td><p>This will enable the audit log <strong>/home/dsrdbm01/idsslapd-dsrdbm01/logs/audit.log</strong>, as well as enable a few more triggers</p>
+<pre><code>cat &gt; /tmp/enableAuditLog.ldif &lt;&lt; EOF
+dn: cn=Audit, cn=Log Management, cn=Configuration
+changetype: modify
+replace: ibm-audit
+ibm-audit: true
+-
+replace: ibm-auditAdd
+ibm-auditAdd: true
+-
+replace: ibm-auditDelete
+ibm-auditDelete: true
+-
+replace: ibm-auditExtOp
+ibm-auditExtOp: true
+-
+replace: ibm-auditExtOPEvent
+ibm-auditExtOPEvent: true
+-
+replace: ibm-auditGroupsOnGroupControl
+ibm-auditGroupsOnGroupControl: true
+-
+replace: ibm-auditModify
+ibm-auditModify: true
+-
+replace: ibm-auditModifyDN
+ibm-auditModifyDN: true
+EOF
+/opt/ibm/ldap/V6.3.1/bin/idsldapmodify -k -h sdsm.example.com -p 636 -Z -D cn=root -w passw0rd -f /tmp/enableAuditLog.ldif</code></pre></td>
+</tr>
+<tr>
+<td><p>sdsm</p></td>
+<td><pre><code>/opt/ibm/ldap/V6.3.1/bin/idsldapmodify -k -h sdss.example.com -p 636 -Z -D cn=root -w passw0rd -f /tmp/enableAuditLog.ldif</code></pre></td>
+</tr>
+<tr>
+<td><p>sdsm</p></td>
+<td><p>Re-read the instance configuration (instead of restarting)</p>
+<pre><code>idsldapexop -h sdsm.example.com -p 636 -Z -D cn=root -w passw0rd -op readconfig -scope subtree &quot;cn=Audit, cn=Log Management, cn=Configuration&quot;</code></pre></td>
+</tr>
+<tr>
+<td><p>sdsm</p></td>
+<td><pre><code>idsldapexop -h sdss.example.com -p 636 -Z -D cn=root -w passw0rd -op readconfig -scope subtree &quot;cn=Audit, cn=Log Management, cn=Configuration&quot;</code></pre></td>
+</tr>
+<tr>
+<td><p>sdsm</p>
+<p>sdss</p></td>
+<td><pre><code>cat &gt;&gt; /etc/logrotate.d/dsrdbm01 &lt;&lt; EOT
+/home/dsrdbm01/idsslapd-dsrdbm01/logs/audit.log {
+    compress
+    daily
+    dateext
+    maxage 365
+    rotate 365
+    missingok
+    create 640 dsrdbm01 grrdbm01
+    su dsrdbm01 grrdbm01
+}
+
+EOT</code></pre></td>
+</tr>
+</tbody>
+</table>
+<h2 id="enable-global-administration-group">Enable Global Administration Group</h2>
+<p>If you don't want to only use cn=root for administrative purposes, then you can enable an global administration group, and add any DSE - but typically dedicated administrative accounts - to it. The global administrator group is created directly under cn=ibmpolicies, and its members will all privileges but to the audit log, and or any entries under cn=configuration - aka the server configuration.</p>
+<p>Ref: <a href="http://www-01.ibm.com/support/docview.wss?uid=swg21442714">Adding a user as a member of the Global Administrative Group</a></p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th><p><strong>Server</strong></p></th>
+<th><p><strong>Task</strong></p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><p>sdsm</p></td>
+<td><p>Create an administrative account.</p>
+<pre><code>cat &gt; /tmp/addAdministrationUser.ldif &lt;&lt; EOF
+dn: cn=ldapGlobalAdmin,cn=users,cn=ibmpolicies
+changetype: add
+userPassword: passw0rd
+objectClass: accessRole
+objectClass: simpleAuthObject
+objectClass: top
+cn: ldapGlobalAdmin
+EOF
+/opt/ibm/ldap/V6.3.1/bin/idsldapmodify -k -h sdsm.example.com -p 636 -Z -D cn=root -w passw0rd -f /tmp/addAdministrationUsers.ldif</code></pre></td>
+</tr>
+<tr>
+<td><p>sdsm</p></td>
+<td><p>Then create the ibm-globalAdminGroup group.</p>
+<pre><code>cat &gt;&gt; /tmp/addIbm-globalAdminGroup.ldif &lt;&lt; EOF
+dn: globalGroupName=GlobalAdminGroup,CN=IBMPOLICIES
+changetype: add
+objectClass: ibm-globalAdminGroup
+objectClass: top
+globalGroupName: GlobalAdminGroup
+member: cn=ldapGlobalAdmin,cn=users,cn=ibmpolicies
+EOF
+idsldapmodify -h sdsm.example.com -p 636 -Z -D cn=root -w passw0rd -f /tmp/addIbm-globalAdminGroup.ldif</code></pre></td>
+</tr>
+</tbody>
+</table>
+<h2 id="extending-schema">Extending schema</h2>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th><p><strong>Server</strong></p></th>
+<th><p><strong>Task</strong></p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><p>sdsm</p></td>
+<td><h3 id="adding-attribute-and-objectclass-to-schema">Adding attribute and objectclass to schema</h3>
+<p>You always have to create the attributes before creating the objectclass that references them.</p>
+<pre><code>cat &gt; /tmp/extendSchema.ldif &lt;&lt; EOF
+# create attribute favoriteColor
+dn: cn=schema
+changetype: modify
+add: attributetypes
+attributetypes: ( favoriteColor-oid NAME ( &#39;favoriteColor&#39; )
+                 DESC &#39;Which color?&#39;
+                 EQUALITY caseIgnoreMatch SYNTAX 1.3.6.1.4.1.1466.115.121.1.15
+                 {200} USAGE userApplications )
+-
+add: ibmattributetypes
+ibmattributetypes: ( favoriteColor-oid DBNAME ( &#39;favoriteColorTable&#39; &#39;favoriteColorColumn&#39; ) ACCESS-CLASS normal LENGTH 200 )
+
+# create attribute preferredSwallow
+dn: cn=schema
+changetype: modify
+add: attributetypes
+attributetypes: ( preferredSwallow-oid NAME ( &#39;preferredSwallow&#39; )
+                 DESC &#39;Which swallow - An African or European?&#39;
+                 EQUALITY caseIgnoreMatch SYNTAX 1.3.6.1.4.1.1466.115.121.1.15
+                 {200} USAGE userApplications ) 
+-
+add: ibmattributetypes 
+ibmattributetypes: ( preferredSwallow-oid DBNAME ( &#39;preferredSwallowTable&#39; &#39;preferredSwallowColumn&#39; ) ACCESS-CLASS normal LENGTH 200 )
+
+# create an auxiliary objectclass that allows favoriteColor, and preferredSwallow
+dn: cn=Schema
+changetype: modify
+add: objectclasses
+objectclasses: ( examplePerson-oid NAME &#39;examplePerson&#39; DESC &#39;objectClass for typical Example Ltd. employees&#39; SUP top AUXILIARY MUST ( objectClass \$ employeeNumber ) MAY ( favoriteColor \$ preferredSwallow \$ cn ) )
+EOF
+idsldapadd -h sdsm.example.com -p 636 -Z -D cn=root -w passw0rd -i /tmp/extendSchema.ldif</code></pre></td>
+</tr>
+<tr>
+<td><p>sdsm</p></td>
+<td><h3 id="check-that-the-schema-have-been-extended">Check that the schema have been extended</h3>
+<pre><code>idsldapsearch -h sdsm.example.com -p 636 -Z -D cn=root -w passw0rd -b cn=schema -s base &quot;(objectclass=*)&quot; objectClasses | grep examplePerson
+idsldapsearch -h sdsm.example.com -p 636 -Z -D cn=root -w passw0rd -b cn=schema -s base &quot;(objectclass=*)&quot; attributeTypes | grep favoriteColor
+idsldapsearch -h sdsm.example.com -p 636 -Z -D cn=root -w passw0rd -b cn=schema -s base &quot;(objectclass=*)&quot; attributeTypes | grep preferredSwallow</code></pre></td>
+</tr>
+<tr>
+<td><p>sdsm</p></td>
+<td><h4 id="check-that-the-schema-have-been-replicated-if-replication-have-been-configure">Check that the schema have been replicated if replication have been configure</h4>
+<pre><code>idsldapsearch -h sdss.example.com -p 636 -Z -D cn=root -w passw0rd -b cn=schema -s base &quot;(objectclass=*)&quot; objectClasses | grep examplePerson
+idsldapsearch -h sdss.example.com -p 636 -Z -D cn=root -w passw0rd -b cn=schema -s base &quot;(objectclass=*)&quot; attributeTypes | grep favoriteColor
+idsldapsearch -h sdss.example.com -p 636 -Z -D cn=root -w passw0rd -b cn=schema -s base &quot;(objectclass=*)&quot; attributeTypes | grep preferredSwallow</code></pre></td>
+</tr>
+<tr>
+<td><p>sdsm</p></td>
+<td><h3 id="deleting-attributes-and-objectclass-from-schema">Deleting attributes, and objectclass from schema</h3>
+<p>The order of operations is also important here - you have to delete the objectclass referencing the attributes before deleting them.</p>
+<pre><code>cat &gt; /tmp/deleteOcFromschema.ldif &lt;&lt; EOF
+dn: cn=Schema
+changetype: modify
+delete: objectclasses
+objectclasses: ( examplePerson-oid )
+
+dn: cn=schema
+changetype: modify
+delete: attributetypes
+attributetypes: ( preferredSwallow-oid ) 
+-
+delete: ibmattributetypes 
+ibmattributetypes: ( preferredSwallow-oid )
+
+dn: cn=schema
+changetype: modify
+delete: attributetypes
+attributetypes: ( favoriteColor-oid  )
+-
+delete: ibmattributetypes
+ibmattributetypes: ( favoriteColor-oid )
+EOF
+idsldapadd -h sdsm.example.com -p 636 -Z -D cn=root -w passw0rd -i /tmp/deleteOcFromschema.ldif</code></pre></td>
+</tr>
+</tbody>
+</table>
+<h1 id="monitoring-and-troubleshooting">Monitoring, and troubleshooting</h1>
+<h2 id="monitoring">Monitoring</h2>
+<p>Besides monitoring OS, database etc, the following commands can help monitoring SDS</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th><p><strong>Server</strong></p></th>
+<th><p><strong>Task</strong></p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><p>sdsm</p>
+<p>sdss</p></td>
+<td><p>Check for available worker threads</p>
+<p>This command is a quick way to check if your SDS is able to properly serve clients, and should be used by the monitoring system to check the health of the SDS instance.</p>
+<pre><code>idsldapsearch -h sdsm.example.com -p 636 -Z -D cn=root -w passw0rd -s base -b &quot;cn=monitor&quot; objectclass=* | grep -i available_workers | awk -F= &#39;{print $2}&#39;</code></pre>
+<p>Output:</p>
+<pre><code>14</code></pre></td>
+</tr>
+<tr>
+<td><p>sdsm</p></td>
+<td><p>Check replication state</p>
+<pre><code>idsldapsearch -h sdsm.example.com -p 636 -Z -b &quot;O=SAMPLE&quot; -D &quot;cn=root&quot; -w passw0rd &quot;(objectclass=ibm-replicationagreement)&quot; ibm-replicationstate | grep ibm-replicationstate | awk -F= &#39;{print $2}&#39;</code></pre>
+<p>Output:</p>
+<pre><code>error log full</code></pre>
+<p>If output is "<code>ready</code>", then there's no problem from SDS' perspective</p></td>
+</tr>
+<tr>
+<td><p>sdsm</p></td>
+<td><p>Also check replication state of sdss</p>
+<pre><code>idsldapsearch -h sdss.example.com -p 636 -Z -b &quot;O=SAMPLE&quot; -D &quot;cn=root&quot; -w passw0rd &quot;(objectclass=ibm-replicationagreement)&quot; ibm-replicationstate | grep ibm-replicationstate | awk -F= &#39;{print $2}&#39;</code></pre>
+<p>Output:</p>
+<pre><code>error log full</code></pre></td>
+</tr>
+<tr>
+<td><p>sdsm</p></td>
+<td><p>Check replicated data between two DITs</p>
+<p>ldapdiff only supports JKS keystores, so you need to create one with your signer CAs</p>
+<p>Create keystore database</p>
+<pre><code>/opt/ibm/ldap/V6.3.1/java/jre/bin/ikeycmd \
+-keydb \
+-create \
+-db /opt/ibm/ldap/V6.3.1/etc/ldapkey.jks \
+-pw ssl_password \
+-type jks</code></pre>
+<p>Add CA certificate to keystore</p>
+<pre><code>/opt/ibm/ldap/V6.3.1/java/jre/bin/ikeycmd \
+ -cert \
+ -add \
+ -db /opt/ibm/ldap/V6.3.1/etc/ldapkey.jks \
+ -pw ssl_password \
+ -type jks \
+ -label example-ca \
+ -file /net/main/srv/common-setup/ssl/cacert.pem \
+ -format ascii \
+ -trust enable</code></pre>
+<p>Create a script, so you don't have to recall the switches each time</p>
+<pre><code>cat &gt; /usr/local/bin/sds_compare_dits.sh &lt;&lt; EOF
+#!/bin/sh
+
+# this is a workaround because of a broken ldapdiff that wasn&#39;t fixed until FP8.
+export LDAPDIFF_PAGE_SIZE=2147483647
+
+SDSDIR=&quot;/opt/IBM/ldap/V6.3.1&quot;
+BASEDN=&quot;o=sample&quot;
+BINDDN=&quot;cn=root&quot;
+BINDPW=&quot;passw0rd&quot;
+SUPPLIER_SERVER=sdsm.example.com
+SUPPLIER_PORT=636
+CONSUMER_SERVER=sdss.example.com
+CONSUMER_PORT=636
+KEYSTORE_FILE=&quot;/opt/ibm/ldap/V6.3.1/etc/ldapkey.jks&quot;
+KEYSTORE_PW=&quot;ssl_password&quot;
+
+OPTIONS=&quot; -S \\
+ -b &quot;\${BASEDN}&quot; \\
+ -sh \${SUPPLIER_SERVER} \\
+ -sp \${SUPPLIER_PORT} \\
+ -sD \${BINDDN} \\
+ -sw \${BINDPW} \\
+ -sZ \\
+ -sK \${KEYSTORE_FILE} \\
+ -sP \${KEYSTORE_PW} \\
+ -sN jks \\
+ -sT \${KEYSTORE_FILE} \\
+ -sY \${KEYSTORE_PW} \\
+ -st jks \\
+ -ch \${CONSUMER_SERVER} \\
+ -cp \${CONSUMER_PORT} \\
+ -cD \${BINDDN} \\
+ -cw \${BINDPW} \\
+ -cZ \\
+ -cK \${KEYSTORE_FILE} \\
+ -cP \${KEYSTORE_PW} \\
+ -cN jks \\
+ -cT \${KEYSTORE_FILE} \\
+ -cY \${KEYSTORE_PW} \\
+ -ct jks&quot; 
+
+\$SDSDIR/bin/ldapdiff \$OPTIONS
+
+EOF
+chmod +x /usr/local/bin/sds_compare_dits.sh</code></pre>
+<p>Now run the script</p>
+<pre><code>/usr/local/bin/sds_compare_dits.sh</code></pre>
+<p>Output:</p>
+<pre><code>GLPJBP058I Security protocol set to SSL_TLSv2
+GLPJBP058I Security protocol set to SSL_TLSv2
+GLPJBP008I Traversing the tree on both the servers...
+GLPJBP009I Successfully finished traversing the tree on both the servers.
+GLPJBP004I Schema compare is in progress...
+This might take a few minutes...
+GLPJBP003I Schema compare is complete.</code></pre></td>
+</tr>
+</tbody>
+</table>
+<h2 id="ldap-replication-troubleshooting">LDAP replication troubleshooting</h2>
+<h3 id="fixing-single-threaded-replication-problems">Fixing single threaded replication problems</h3>
+<p>Single threaded replication is quite robust, and will nearly always recover when servers have come out of sync, and is able to reconnect. So if there's problems with single threaded replication its nearly always either a network problem, or a authentication problem.</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th><p><strong>Server</strong></p></th>
+<th><p><strong>Task</strong></p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><p>sdsm</p></td>
+<td><p><strong>Network problem</strong></p>
+<p>Check that each node can reach other on 389/tcp</p>
+<pre><code>echo close | telnet sdss.example.com 389</code></pre>
+<p>Good output:</p>
+<pre><code>Trying 172.16.226.11...
+Connected to sdss.example.com.
+Escape character is &#39;^]&#39;.
+Connection closed by foreign host.</code></pre>
+<p>Bad output:</p>
+<pre><code>Trying 172.16.226.11...
+telnet: connect to address 172.16.226.11: Connection refused</code></pre>
+<p>Check that each node can reach other on 636/tcp, and perform a SSL handshake</p>
+<pre><code>echo Q | openssl s_client -connect sdss.example.com:636</code></pre>
+<p>Good output:</p>
+<pre><code>CONNECTED(00000003)
+depth=1 /C=US/ST=Somewhere in the US/L=Some US metropolis/O=Large Technology Company (EXAMPLE)/OU=Certifying Authority/CN=EXAMPLE CA/emailAddress=ca@example.com
+verify return:1
+depth=0 /C=SE/ST=Somewhere in the US/L=Some US Metropolis/O=Large Technology Company (EXAMPLE.com)/OU=Technical/CN=sdss.example.com/emailAddress=root@sdss.example.com
+verify return:1
+---
+Certificate chain
+ 0 s:/C=SE/ST=Somewhere in the US/L=Some US Metropolis/O=Large Technology Company (EXAMPLE.com)/OU=Technical/CN=sdss.example.com/emailAddress=root@sdss.example.com
+   i:/C=US/ST=Somewhere in the US/L=Some US metropolis/O=Large Technology Company (EXAMPLE)/OU=Certifying Authority/CN=EXAMPLE CA/emailAddress=ca@example.com
+ 1 s:/C=US/ST=Somewhere in the US/L=Some US metropolis/O=Large Technology Company (EXAMPLE)/OU=Certifying Authority/CN=EXAMPLE CA/emailAddress=ca@example.com
+   i:/C=US/ST=Somewhere in the US/L=Some US metropolis/O=Large Technology Company (EXAMPLE)/OU=Certifying Authority/CN=EXAMPLE CA/emailAddress=ca@example.com
+---
+Server certificate
+-----BEGIN CERTIFICATE-----
+MIIFljCCBH6gAwIBAgIBSDANBgkqhkiG9w0BAQUFADCByDELMAkGA1UEBhMCVVMx
+HDAaBgNVBAgME1NvbWV3aGVyZSBpbiB0aGUgVVMxGzAZBgNVBAcMElNvbWUgVVMg
+bWV0cm9wb2xpczErMCkGA1UECgwiTGFyZ2UgVGVjaG5vbG9neSBDb21wYW55IChF
+WEFNUExFKTEdMBsGA1UECwwUQ2VydGlmeWluZyBBdXRob3JpdHkxEzARBgNVBAMM
+CkVYQU1QTEUgQ0ExHTAbBgkqhkiG9w0BCQEWDmNhQGV4YW1wbGUuY29tMB4XDTE3
+MDIwMTEzNTIzM1oXDTE4MDIwMTEzNTIzM1owgc4xCzAJBgNVBAYTAlNFMRwwGgYD
+VQQIExNTb21ld2hlcmUgaW4gdGhlIFVTMRswGQYDVQQHExJTb21lIFVTIE1ldHJv
+cG9saXMxLzAtBgNVBAoTJkxhcmdlIFRlY2hub2xvZ3kgQ29tcGFueSAoRVhBTVBM
+RS5jb20pMRIwEAYDVQQLEwlUZWNobmljYWwxGTAXBgNVBAMTEHNkc3MuZXhhbXBs
+ZS5jb20xJDAiBgkqhkiG9w0BCQEWFXJvb3RAc2Rzcy5leGFtcGxlLmNvbTCBnzAN
+BgkqhkiG9w0BAQEFAAOBjQAwgYkCgYEAwOlWWSBG5lZRMQVBWSvEIuee4yTLfG/v
+UBthrIQOyKGLSmgr2qlMHRjOaFK3C+QljKlC7TGp4NWv6Pw5DvoauSiFr+LHb31c
+aosm31/+NDlMUS1m3TCmLhSv6AkUGruIdgfg6qJfMISsgHE78kTikldUll0Y0wxI
+fMt/gcOh1u8CAwEAAaOCAgUwggIBMAkGA1UdEwQCMAAwLgYJYIZIAYb4QgENBCEW
+H21rY2VydC5wbCBnZW5lcmF0ZWQgY2VydGlmaWNhdGUwHQYDVR0OBBYEFHPNdeuE
+CaX18vmQJfAjwe7MQrJDMB8GA1UdIwQYMBaAFDt62jR8x8q3zemVpNFIYQPY9OXQ
+MCkGCWCGSAGG+EIBAgQcFhpodHRwOi8vY2EuZXhhbXBsZS5jb20vc3NsLzAVBglg
+hkgBhvhCAQQECBYGY2EuY3JsMB4GCWCGSAGG+EIBAwQRFg9yZXZvY2F0aW9uLmh0
+bWwwGwYJYIZIAYb4QgEHBA4WDHJlbmV3YWwuaHRtbDAaBglghkgBhvhCAQgEDRYL
+cG9saWN5Lmh0bWwwLwYDVR0SBCgwJoYkaHR0cDovL2NhLmV4YW1wbGUuY29tL3Nz
+bC9jYWNlcnQuZGVyMDEGA1UdHwQqMCgwJqAkoCKGIGh0dHA6Ly9jYS5leGFtcGxl
+LmNvbS9zc2wvY2EuY3JsMIGEBgNVHREEfTB7ghBzZHNzLmV4YW1wbGUuY29tghB0
+ZHNzLmV4YW1wbGUuY29tghBpZHNzLmV4YW1wbGUuY29tgg9zZHMuZXhhbXBsZS5j
+b22CD3Rkcy5leGFtcGxlLmNvbYIPaWRzLmV4YW1wbGUuY29tghBsZGFwLmV4YW1w
+bGUuY29tMA0GCSqGSIb3DQEBBQUAA4IBAQAPMpwikcip2KM/6EeG2updp1fysAtY
+IsyDm+/G5mAPq1meb0kaZDV8xN+jmJtDCjHid5JR5pqcsA1emEZ8csN8Yzc/grLz
+VTk3QLwN1FimqHveIz7o3NBd0YzDWXEG47keaRtSIUP6OE/g7yamIXqXyHb+ek3C
+1SQYaWdDXqR3XV5r8f+6AuoMpIy8ac5DHzrlddbtUszyFDFlfxcM52H10KsyepqT
+TkaUd7uX23vvsXcKnfmpeea9WFqT8wbfuoN938ib01RVtVjwSMrU/qQAXLqHmrBp
+QVjQxHbAZObL3dg4C6SDURrXGlz+6uLqG/91jw2542AkHVTXJEvfDas4
+-----END CERTIFICATE-----
+subject=/C=SE/ST=Somewhere in the US/L=Some US Metropolis/O=Large Technology Company (EXAMPLE.com)/OU=Technical/CN=sdss.example.com/emailAddress=root@sdss.example.com
+issuer=/C=US/ST=Somewhere in the US/L=Some US metropolis/O=Large Technology Company (EXAMPLE)/OU=Certifying Authority/CN=EXAMPLE CA/emailAddress=ca@example.com
+---
+No client certificate CA names sent
+---
+SSL handshake has read 2725 bytes and written 326 bytes
+---
+New, TLSv1/SSLv3, Cipher is AES128-SHA
+Server public key is 1024 bit
+Secure Renegotiation IS supported
+Compression: NONE
+Expansion: NONE
+SSL-Session:
+    Protocol  : TLSv1
+    Cipher    : AES128-SHA
+    Session-ID: EBD750C7F240C35306DA521443435F0F134796B50486FD63869925157E3731A1
+    Session-ID-ctx:
+    Master-Key: 36C4E8F2E8E83B29C9778D077DB8A883EED145C78BFE7DD25057A479979E937F95EF1C547F4B447FE2F5DF7844327E1A
+    Key-Arg   : None
+    Start Time: 1491386209
+    Timeout   : 300 (sec)
+    Verify return code: 0 (ok)
+---
+DONE</code></pre>
+<p>Bad output:</p>
+<pre><code>CONNECTED(00000003)
+24564:error:140790E5:SSL routines:SSL23_WRITE:ssl handshake failure:s23_lib.c:188:</code></pre>
+<p>Another bad output:</p>
+<pre><code>socket: Connection refused
+connect:errno=111</code></pre>
+<p>This will both check if each hostname is resolvable in DNS, and if the firewalls or route rules are correct.</p></td>
+</tr>
+<tr>
+<td><p>sdss</p></td>
+<td><p>Check the same on sdss</p>
+<pre><code>echo close | telnet sdsm.example.com 389
+echo Q | openssl s_client -connect sdsm .example.com:636</code></pre></td>
+</tr>
+<tr>
+<td><p>sdsm</p></td>
+<td><p><strong>Authentication problems</strong></p>
+<p>Check that cn=master can authenticate on both servers</p>
+<pre><code>idsldapsearch -h sdsm.example.com -p 636 -Z -D cn=master -w passw0rd -b &quot;o=sample&quot; -s base &quot;(objectclass=organization)&quot;</code></pre>
+<p>Output:</p>
+<pre><code>o=sample
+objectclass=top
+objectclass=organization
+objectclass=ibm-replicationContext
+o=sample</code></pre></td>
+</tr>
+<tr>
+<td><p>sdss</p></td>
+<td><pre><code>idsldapsearch -h sdss.example.com -p 636 -Z -D cn=master -w passw0rd -b &quot;o=sample&quot; -s base &quot;(objectclass=organization)&quot;</code></pre>
+<p>Output:</p>
+<pre><code>o=sample
+objectclass=top
+objectclass=organization
+objectclass=ibm-replicationContext
+o=sample</code></pre></td>
+</tr>
+</tbody>
+</table>
+<h3 id="how-to-solve-a-typical-multi-threaded-replication-problem">How to solve a typical multi-threaded replication problem</h3>
+<p>These steps should only be carried out after solving any technical problem that prevented the SDS servers from communicating.</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th><p><strong>Server</strong></p></th>
+<th><p><strong>Task</strong></p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><p>sdsm</p></td>
+<td><p>First set a password.</p>
+<pre><code>export HISTCONTROL=ignoreboth
+ PASSWORD=passw0rd</code></pre></td>
+</tr>
+<tr>
+<td><p>sdsm</p></td>
+<td><p>Check replication state of sdsm</p>
+<pre><code>idsldapsearch -h sdsm.example.com -p 636 -Z -b &quot;O=SAMPLE&quot; -D &quot;cn=root&quot; -w passw0rd &quot;(objectclass=ibm-replicationagreement)&quot; ibm-replicationpendingchangecount ibm-replicationstate</code></pre>
+<p>Output:</p>
+<pre><code>cn=sdss,ibm-replicaServerId=sdsm,ibm-replicaGroup=default,o=sample
+ibm-replicationpendingchangecount=320
+ibm-replicationstate=error log full
+
+cn=sdsm,ibm-replicaServerId=sdss,ibm-replicaGroup=default,o=sample</code></pre></td>
+</tr>
+<tr>
+<td><p>sdsm</p></td>
+<td><p>Check replication state of sdss</p>
+<pre><code>idsldapsearch -h sdss.example.com -p 636 -Z -b &quot;O=SAMPLE&quot; -D &quot;cn=root&quot; -w $PASSWORD&quot;(objectclass=ibm-replicationagreement)&quot; ibm-replicationpendingchangecount ibm-replicationstate</code></pre>
+<p>Output:</p>
+<pre><code>cn=sdss,ibm-replicaServerId=sdsm,ibm-replicaGroup=default,o=sample
+
+cn=sdsm,ibm-replicaServerId=sdss,ibm-replicaGroup=default,o=sample
+ibm-replicationpendingchangecount=202
+ibm-replicationstate=error log full</code></pre></td>
+</tr>
+<tr>
+<td><p>sdsm</p></td>
+<td><p>Retry all faults on both nodes.</p>
+<pre><code>idsldapexop -h sdsm -D cn=root -w $PASSWORD -op controlreplerr -retry 0 -ra &quot;cn=sdss,ibm-replicaServerId=sdsm,ibm-replicaGroup=default,O=SAMPLE&quot;</code></pre>
+<p>Output:</p>
+<pre><code>Operation completed successfully.
+
+idsldapexop -h sdss -D cn=root -w $PASSWORD -op controlreplerr -retry 0 -ra &quot;cn=sdsm,ibm-replicaServerId=sdss,ibm-replicaGroup=default,O=SAMPLE&quot;</code></pre>
+<p>Output:</p>
+<pre><code>Operation completed successfully.</code></pre></td>
+</tr>
+<tr>
+<td><p>sdsm</p></td>
+<td><p>Wait a few minutes, and check the replication state again.</p>
+<pre><code>idsldapsearch -h sdsm -b &quot;O=SAMPLE&quot; -D &quot;cn=root&quot; -w $PASSWORD &quot;(objectclass=ibm-replicationagreement)&quot; ibm-replicationpendingchangecount ibm-replicationstate</code></pre>
+<p>Output:</p>
+<pre><code>cn=sdss,ibm-replicaServerId=sdsm,ibm-replicaGroup=default,o=sample
+ibm-replicationpendingchangecount=40
+ibm-replicationstate=error log full
+ 
+cn=sdsm,ibm-replicaServerId=sdss,ibm-replicaGroup=default,o=sample</code></pre></td>
+</tr>
+<tr>
+<td><p>sdsm</p></td>
+<td><pre><code>idsldapsearch -h sdss -b &quot;O=SAMPLE&quot; -D &quot;cn=root&quot; -w $PASSWORD &quot;(objectclass=ibm-replicationagreement)&quot; ibm-replicationpendingchangecount ibm-replicationstate</code></pre>
+<p>Output:</p>
+<pre><code>cn=sdss,ibm-replicaServerId=sdsm,ibm-replicaGroup=default,o=sample
+
+cn=sdsm,ibm-replicaServerId=sdss,ibm-replicaGroup=default,o=sample
+ibm-replicationpendingchangecount=202
+ibm-replicationstate=error log full</code></pre></td>
+</tr>
+<tr>
+<td><p>sdsm</p></td>
+<td><p>Delete all faults on both nodes - If it doesn't help to retry anymore, then you basically have to delete the all errors entries in the log, as the replication stops if any error has occurred in the log. So to delete all faults on both nodes run.</p>
+<pre><code>idsldapexop -h sdsm.example.com -p 636 -Z -D cn=root -w passw0rd -op controlreplerr -delete 0 -ra &quot;cn=sdss,ibm-replicaServerId=sdsm,ibm-replicaGroup=default,o=sample&quot;</code></pre>
+<p>Output:</p>
+<pre><code>Operation completed successfully.
+
+idsldapexop -h sdss.example.com -p 636 -Z -D cn=root -w passw0rd -op controlreplerr -delete 0 -ra &quot;cn=sdsm,ibm-replicaServerId=sdss,ibm-replicaGroup=default,o=sample&quot;</code></pre>
+<p>Output:</p>
+<pre><code>Operation completed successfully.</code></pre></td>
+</tr>
+<tr>
+<td><p>sdsm</p></td>
+<td><p>"Force" a new replication on both nodes</p>
+<pre><code>idsldapexop -h sdsm.example.com -p 636 -Z -D cn=root -w passw0rd -op controlrepl -action replnow -ra &quot;cn=sdsm,ibm-replicaServerId=sdss,ibm-replicaGroup=default,o=sample&quot;</code></pre>
+<p>Output:</p>
+<pre><code>Operation completed successfully.
+
+idsldapexop -h sdss.example.com -p 636 -Z -D cn=root -w passw0rd -op controlrepl -action replnow -ra &quot;cn=sdss,ibm-replicaServerId=sdsm,ibm-replicaGroup=default,o=sample&quot;</code></pre>
+<p>Output:</p>
+<pre><code>Operation completed successfully.</code></pre></td>
+</tr>
+<tr>
+<td><p>sdsm</p></td>
+<td><p>Wait 15 mins, and check the replication state again</p>
+<pre><code>idsldapsearch -h sdss.example.com -p 636 -Z -b &quot;O=SAMPLE&quot; -D &quot;cn=root&quot; -w passw0rd &quot;(objectclass=ibm-replicationagreement)&quot; ibm-replicationpendingchangecount ibm-replicationstate</code></pre>
+<p>Output:</p>
+<pre><code>cn=sdss,ibm-replicaServerId=sdsm,ibm-replicaGroup=default,o=sample
+ 
+cn=sdsm,ibm-replicaServerId=sdss,ibm-replicaGroup=default,o=sample
+ibm-replicationpendingchangecount=0
+ibm-replicationstate=ready</code></pre></td>
+</tr>
+<tr>
+<td><p>sdsm</p></td>
+<td><pre><code>idsldapsearch -h sdss.example.com -p 636 -Z -b &quot;O=SAMPLE&quot; -D &quot;cn=root&quot; -w passw0rd &quot;(objectclass=ibm-replicationagreement)&quot; ibm-replicationpendingchangecount ibm-replicationstate</code></pre>
+<p>Output:</p>
+<pre><code>cn=sdss,ibm-replicaServerId=sdsm,ibm-replicaGroup=default,o=sample
+ 
+cn=sdsm,ibm-replicaServerId=sdss,ibm-replicaGroup=default,o=sample
+ibm-replicationpendingchangecount=0
+ibm-replicationstate=ready</code></pre></td>
+</tr>
+</tbody>
+</table>
+<h3 id="solving-different-dits">Solving different DITs</h3>
+<p>If your replication reports that all changes are replicated, but you still find that there are differences between DITs, then you can use ldapdiff to correct any changes between them.</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th><p><strong>Server</strong></p></th>
+<th><p><strong>Task</strong></p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><p>sdsm</p></td>
+<td><p>Reusing the JKS keystore created previously, we'll make a script with slightly different switches.</p>
+<pre><code>cat &gt; /usr/local/bin/sds_fix_dits.sh &lt;&lt; EOF
+#!/bin/sh
+
+# this is a workaround because of a broken ldapdiff that wasn&#39;t fixed until FP8.
+export LDAPDIFF_PAGE_SIZE=2147483647
+
+SDSDIR=&quot;/opt/IBM/ldap/V6.3.1&quot;
+BASEDN=&quot;o=sample&quot;
+BINDDN=&quot;cn=root&quot;
+BINDPW=&quot;passw0rd&quot;
+SUPPLIER_SERVER=sdsm.example.com
+SUPPLIER_PORT=636
+CONSUMER_SERVER=sdss.example.com
+CONSUMER_PORT=636
+KEYSTORE_FILE=&quot;/opt/ibm/ldap/V6.3.1/etc/ldapkey.jks&quot;
+KEYSTORE_PW=&quot;ssl_password&quot;
+
+OPTIONS=&quot; -b &quot;\${BASEDN}&quot; \\
+ -sh \${SUPPLIER_SERVER} \\
+ -sp \${SUPPLIER_PORT} \\
+ -sD \${BINDDN} \\
+ -sw \${BINDPW} \\
+ -sZ \\
+ -sK \${KEYSTORE_FILE} \\
+ -sP \${KEYSTORE_PW} \\
+ -sN jks \\
+ -sT \${KEYSTORE_FILE} \\
+ -sY \${KEYSTORE_PW} \\
+ -st jks \\
+ -ch \${CONSUMER_SERVER} \\
+ -cp \${CONSUMER_PORT} \\
+ -cD \${BINDDN} \\
+ -cw \${BINDPW} \\
+ -cZ \\
+ -cK \${KEYSTORE_FILE} \\
+ -cP \${KEYSTORE_PW} \\
+ -cN jks \\
+ -cT \${KEYSTORE_FILE} \\
+ -cY \${KEYSTORE_PW} \\
+ -ct jks \\
+ -a \\
+ -F&quot; 
+
+\$SDSDIR/bin/ldapdiff \$OPTIONS
+EOF
+chmod +x /usr/local/bin/sds_fix_dits.sh</code></pre>
+<p>And run the script</p>
+<pre><code>/usr/local/bin/sds_fix_dits.sh</code></pre>
+<p>The output is the same as when ldapdiff just checked the DITs. But now it will have mirrored the base DN DIT from sdsm to sdss</p></td>
+</tr>
+</tbody>
+</table>
+<h1 id="installing-plugins">Installing plugins</h1>
+<h2 id="tivoli-directory-server-plug-in-for-custom-password-policy-rules">Tivoli Directory Server Plug-in for Custom Password Policy Rules</h2>
+<p>SDS doesn't really support a lot of complex password policies, so there's an IBM provided but unsupported plugin that will add a few additional policies.</p>
+<p>The plug-in can be found at https://www-304.ibm.com/software/brandcatalog/ismlibrary/details?catalog.label=1TW10TD0B, download, and install it as following.</p>
+<p>We'll will add the following policy rules.</p>
+<p><code>pwdNoSpaces        </code>Specifies that password must not contain spaces. Valid values are true and false.</p>
+<p><code>pwdNoUserId        </code>Specifies that password must not be same as or contain value of cn and uid attributes. Valid values are true and false</p>
+<p><code>pwdMinSpecialChars        </code>Specifies the minimum number of special characters that a password must contain. Valid value is a number. If 0 is specified, rule is disabled.</p>
+<p><code>pwdMinNumericChars        </code>Specifies the minimum number of numeric characters that a password must contain. Valid value is a number. If 0 is specified, rule is disabled.</p>
+<p><code>pwdMinLowercaseChars        </code>Specifies the minimum number of lowercase characters that a password must contain. Valid value is a number. If 0 is specified, rule is disabled.</p>
+<p><code>pwdMinUppercaseChars        </code>Specifies the minimum number of uppercase characters that a password must contain. Valid value is a number. If 0 is specified, rule is disabled.</p>
+<p>However the following doesn't work (properly because the plugin was compiled for 6.3, and not 6.3.1).</p>
+<p><code>pwdMaxAscChars        </code>Specifies the maximum number of ascending characters that a password can contain, beyond which server will throw error. The characters could be alphabetic or numeric. Valid value is a number.</p>
+<p><code>pwdMaxDscChars        </code>Specifies the maximum number of descending characters that a password can contain, beyond which server will throw error. The characters could be alphabetic or numeric. Valid value is a number.</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th><p><strong>Server</strong></p></th>
+<th><p><strong>Task</strong></p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><p>sdsm</p>
+<p>sdss</p></td>
+<td><p>Goto SDS installation directory, extract the zip file, and link in the library to the SDS library directory.</p>
+<pre><code>cd /opt/ibm/ldap/V6.3.1
+unzip /net/files/srv/install/sdsplugins/custppolicy.zip
+ln -s /opt/ibm/ldap/V6.3.1/custppolicy/libcustppolicy_x64linux.so /opt/ibm/ldap/V6.3.1/lib64</code></pre></td>
+</tr>
+<tr>
+<td><p>sdsm</p></td>
+<td><p>Add the plugin to the SDS configuration</p>
+<pre><code>cat &gt;&gt; /tmp/custppolicy.ldif &lt;&lt; EOF
+# Add additional password policies plug-in
+dn: cn=Directory, cn=RDBM Backends, cn=IBM Directory, cn=Schemas, cn=Configuration
+changetype: modify
+add: ibm-slapdPlugin
+ibm-slapdPlugin: preoperation libcustppolicy_x64linux.so customPwdPolicyInit pwdNoSpaces=true pwdNoUserId=true pwdMinSpecialChars=0 pwdMinNumericChars=1 pwdMinLowercaseChars=1 pwdMinUppercaseChars=1
+EOF
+idsldapmodify -h sdsm.example.com -p 636 -Z -D cn=root -w passw0rd -f /tmp/custppolicy.ldif</code></pre></td>
+</tr>
+<tr>
+<td><p>sdsm</p>
+<p>sdss</p></td>
+<td><p>Then restart SDS.</p>
+<pre><code>idsslapd -k
+idsslapd</code></pre>
+<p>Check the output for</p>
+<pre><code>GLPCOM021I The preoperation plugin is successfully loaded from libcustppolicy_x64linux.so.</code></pre>
+<p>If you see the message</p>
+<pre><code>GLPCOM012E Failed to load plugin from libcustppolicy_x64linux.so.</code></pre>
+<p>The check<strong> /home/dsrdbm01/idsslapd-dsrdbm01/logs/ibmslapd.log</strong> for why.</p></td>
+</tr>
+</tbody>
+</table>
+<h1 id="updating-software-components">Updating software components</h1>
+<p>Please refer to <a href="http://www-01.ibm.com/support/docview.wss?uid=swg27009778">Recommended fixes for IBM Security Directory Server (LDAP)</a> for latest fixes.</p>
+<p><strong>NB:</strong> Btw remember that if you update an existing instance, then you’ll need to run through all the pre, and post installation steps for each software component.</p>
+<h2 id="scripts-used-during-updating-the-databases">Scripts used during updating the databases</h2>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th><p><strong>Server</strong></p></th>
+<th><p><strong>Task</strong></p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><p>sdsm</p>
+<p>sdss</p></td>
+<td><p>Offline backup of all databases in instance</p>
+<pre><code>cat &gt; /usr/local/bin/db2_offline_backup_all.sh &lt;&lt; EOF
+#!/bin/sh
+BACKUP_DIR=/net/files/srv/backup/db2
+
+if [ ! -d \$BACKUP_DIR/\$HOST/\$DB2INSTANCE ]; then
+  mkdir -p \$BACKUP_DIR/\$HOST/\$DB2INSTANCE || exit 1
+fi
+
+for db in \`db2 LIST DATABASE DIRECTORY | grep &quot;Database name&quot; | awk &#39;{print \$4}&#39;\`; do
+  TIMESTAMP=\$(date +%Y%m%d%H%M%S)
+  echo &quot;********** starting offline backup of \$db at \$TIMESTAMP**********&quot;
+  db2 CONNECT TO \$db
+  db2 QUIESCE DATABASE IMMEDIATE FORCE CONNECTIONS
+  db2 CONNECT RESET
+  db2 DEACTIVATE DATABASE \$db
+  db2 BACKUP DATABASE \$db TO &quot;\$BACKUP_DIR/\$HOST/\$DB2INSTANCE&quot; EXCLUDE LOGS WITHOUT PROMPTING
+  db2 CONNECT TO \$db
+  db2 UNQUIESCE DATABASE
+  db2 CONNECT RESET
+  echo &quot;********** check backup of \$db **********&quot;
+  db2ckbkp \$(ls -1 \$BACKUP_DIR/\$HOST/\$DB2INSTANCE/\${db}* | tail -1) || exit 1
+  echo &quot;********** prune history before \$TIMESTAMP **********&quot;
+  db2 CONNECT TO \$db
+  db2 PRUNE HISTORY \$TIMESTAMP AND DELETE
+  db2 CONNECT RESET
+done
+EOF
+chgrp grrdbm01 /usr/local/bin/db2_offline_backup_all.sh
+chmod 0750 /usr/local/bin/db2_offline_backup_all.sh</code></pre></td>
+</tr>
+<tr>
+<td><p>sdsm</p>
+<p>sdss</p></td>
+<td><p>Online backup of all databases in instance</p>
+<pre><code>cat &gt; /usr/local/bin/db2_online_backup_all.sh &lt;&lt; EOF
+#!/bin/sh
+BACKUP_DIR=/net/files/srv/backup/db2
+
+if [ ! -d \$BACKUP_DIR/\$HOST/\$DB2INSTANCE ]; then 
+  mkdir -p \$BACKUP_DIR/\$HOST/\$DB2INSTANCE || exit 1
+fi
+
+for db in \`db2 LIST DATABASE DIRECTORY | grep &quot;Database name&quot; | awk &#39;{print \$4}&#39;\`; do
+  TIMESTAMP=\$(date +%Y%m%d%H%M%S)
+  echo &quot;********** starting online backup of \$db at \$TIMESTAMP**********&quot;
+  db2 BACKUP DATABASE \$db ONLINE TO &quot;\$BACKUP_DIR/\$HOST/\$DB2INSTANCE&quot; INCLUDE LOGS WITHOUT PROMPTING
+  echo &quot;********** check backup of \$db **********&quot;
+  db2ckbkp \$(ls -1 \$BACKUP_DIR/\$HOST/\$DB2INSTANCE/\${db}* | tail -1) || exit 1
+  echo &quot;********** prune history before \$TIMESTAMP **********&quot;
+  db2 CONNECT TO \$db
+  db2 PRUNE HISTORY \$TIMESTAMP AND DELETE
+  db2 CONNECT RESET
+done
+EOF
+chgrp grrdbm01 /usr/local/bin/db2_online_backup_all.sh
+chmod 0750 /usr/local/bin/db2_online_backup_all.sh</code></pre></td>
+</tr>
+<tr>
+<td><p>sdsm</p>
+<p>sdss</p></td>
+<td><p>Reorg all databases in instance</p>
+<pre><code>cat &gt; /usr/local/bin/db2_reorg_all.sh &lt;&lt; EOF
+#!/bin/sh
+for db in \`db2 LIST DATABASE DIRECTORY | grep &quot;Database name&quot; | awk &#39;{print \$4}&#39;\`; do
+    echo &quot;********** checking \$db **********&quot;
+    db2 CONNECT TO \$db
+    db2 REORGCHK UPDATE STATISTICS ON TABLE ALL  | grep -B1 \* | grep &#39;Table:&#39; | awk &#39;{print \$2}&#39; &gt; /tmp/tables
+    for table in \`cat /tmp/tables\`; do
+        echo &quot;********** running reorg on \$table **********&quot;
+        db2 REORG TABLE \$table ALLOW NO ACCESS
+        db2 REORG INDEXES ALL FOR TABLE \$table ALLOW NO ACCESS
+        db2 RUNSTATS ON TABLE \$table AND INDEXES ALL
+    done
+    db2 TERMINATE
+    rm /tmp/tables
+done
+EOF
+chgrp grrdbm01 /usr/local/bin/db2_reorg_all.sh
+chmod 0750 /usr/local/bin/db2_reorg_all.sh</code></pre></td>
+</tr>
+<tr>
+<td><p>sdsm</p>
+<p>sdss</p></td>
+<td><p>Update all databases in instance</p>
+<pre><code>cat &gt; /usr/local/bin/db2_update_all.sh &lt;&lt; EOF
+#!/bin/sh
+for db in \`db2 LIST DATABASE DIRECTORY | grep &quot;Database name&quot; | awk &#39;{print \$4}&#39;\`; do
+    echo &quot;********** updating \$db **********&quot;
+    db2updv97 -d \$db
+done
+EOF
+chgrp grrdbm01 /usr/local/bin/db2_update_all.sh
+chmod 0750 /usr/local/bin/db2_update_all.sh</code></pre></td>
+</tr>
+<tr>
+<td><p>sdsm</p>
+<p>sdss</p></td>
+<td><p>Rebind all databases</p>
+<pre><code>cat &gt; /usr/local/bin/db2_rebind_all.sh &lt;&lt; EOF
+#!/bin/sh
+for db in \`db2 LIST DATABASE DIRECTORY | grep &quot;Database name&quot; | awk &#39;{print \$4}&#39;\`; do
+    echo &quot;********** rebinding \$db **********&quot;
+    db2 CONNECT TO \$db
+    db2 BIND \$HOME/sqllib/bnd/db2schema.bnd BLOCKING ALL GRANT PUBLIC SQLERROR CONTINUE
+    db2 BIND \$HOME/sqllib/bnd/@db2ubind.lst BLOCKING ALL GRANT PUBLIC ACTION ADD
+    db2 BIND \$HOME/sqllib/bnd/@db2cli.lst BLOCKING ALL GRANT PUBLIC ACTION ADD
+    db2 TERMINATE
+    db2rbind \$db -l \${db}.rbind_out all
+done
+EOF
+chgrp grrdbm01 /usr/local/bin/db2_rebind_all.sh
+chmod 0750 /usr/local/bin/db2_rebind_all.sh</code></pre></td>
+</tr>
+<tr>
+<td><p>sdsm</p>
+<p>sdss</p></td>
+<td><p>Prune logs in all databases</p>
+<pre><code>cat &gt; /usr/local/bin/db2_prune_all.sh &lt;&lt; EOF
+#!/bin/sh
+for db in \$(db2 LIST DATABASE DIRECTORY | grep &quot;Database name&quot; | awk &#39;{print \$4}&#39;); do
+  echo &quot;********** prune logs for \$db **********&quot;
+  db2 CONNECT TO \$db
+  # Apparently GET DB CONFIG doesn&#39;t print to stdout, so you can&#39;t pipe the output to a grep in a command substitution - i.e. \$()
+  db2 GET DB CONFIG &gt; /tmp/db_config
+  db2 PRUNE LOGFILE PRIOR TO \$(cat /tmp/db_config | grep &quot;First active log file&quot; | awk -F= &#39;{print \$2}&#39;)
+  rm -f /tmp/db_config
+  db2 CONNECT RESET
+done
+EOF
+chgrp grrdbm01 /usr/local/bin/db2_prune_all.sh
+chmod 0750 /usr/local/bin/db2_prune_all.sh</code></pre></td>
+</tr>
+</tbody>
+</table>
+<h2 id="updating-ibm-security-directory-server">Updating IBM Security Directory Server</h2>
+<h3 id="extract-packages-for-fp-6.3.1.19">Extract packages for FP 6.3.1.19</h3>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th><p><strong>Server</strong></p></th>
+<th><p><strong>Task</strong></p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><p>files</p></td>
+<td><p>Set Fix Pack 6.3.1.19 location</p>
+<pre><code>export INSTALL_DIR=/net/files/srv/install/sdsfps/63119/linux64</code></pre></td>
+</tr>
+<tr>
+<td><p>files</p></td>
+<td><p>Create installation source directory</p>
+<pre><code>mkdir -p $INSTALL_DIR
+cd $INSTALL_DIR</code></pre></td>
+</tr>
+<tr>
+<td><p>files</p></td>
+<td><p>Extract GSK FP 8.0.50.67</p>
+<pre><code>tar zxf ~/DownloadDirector/8.0.50.67-ISS-GSKIT-LinuxX64-FP0067.tar.gz</code></pre></td>
+</tr>
+<tr>
+<td><p>files</p></td>
+<td><p>Extract DB2 9.7.0.11 Universal FP</p>
+<pre><code>mkdir v9.7fp11_linuxx64_universal_fixpack
+tar zxf ~/DownloadDirector/v9.7fp11_linuxx64_universal_fixpack.tar.gz -C v9.7fp11_linuxx64_universal_fixpack</code></pre></td>
+</tr>
+<tr>
+<td><p>files</p></td>
+<td><p>Copy SDS JDK 6.0.16.0 (6.0 SR-26) to install directory</p>
+<pre><code>mkdir 6.0.16.26-ISS-JAVA-LinuxX64-FP0026
+cp ~/DownloadDirector/6.0.16.26-ISS-JAVA-LinuxX64-FP0026.tar 6.0.16.26-ISS-JAVA-LinuxX64-FP0026</code></pre></td>
+</tr>
+<tr>
+<td><p>files</p></td>
+<td><p>Extract SDS FP 6.3.1.19</p>
+<pre><code>tar zxf ~/DownloadDirector/6.3.1.19-ISS-ISDS-LinuxX64-IF0019.tar.gz </code></pre></td>
+</tr>
+<tr>
+<td><p>files</p></td>
+<td><p>Copy WAS FP 7.0.0.41 to install directory</p>
+<pre><code>mkdir 7.0.0.41-ISS-WASEmbeded-LinuxX64-FP0000041
+cp ~/Downloads/7.0.0.41-WS-UPDI-LinuxAMD64.zip \
+~/Downloads/7.0.0-WS-WASEmbeded-LinuxX64-FP0000041.pak \
+~/Downloads/7.0.0-WS-WASSDK-LinuxX64-FP0000041.pak \
+$INSTALL_DIR/7.0.0.41-ISS-WASEmbeded-LinuxX64-FP0000041</code></pre></td>
+</tr>
+</tbody>
+</table>
+<h3 id="stop-everything">Stop … everything</h3>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th><p><strong>Server</strong></p></th>
+<th><p><strong>Task</strong></p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><p>sdsm</p>
+<p>sdss</p></td>
+<td><h4 id="shutting-down-sds-slapd-services">Shutting down SDS slapd services</h4>
+<pre><code>for dsinst in `idsilist 2&gt;&amp;1 | grep -v &#39;Directory server instance(s):&#39;`; do
+  idsslapd -I $dsinst -k
+done</code></pre></td>
+</tr>
+<tr>
+<td><p>sdsm</p>
+<p>sdss</p></td>
+<td><h4 id="stopping-and-disable-start-up-of-all-db2-instances">Stopping, and disable start up of all DB2 instances</h4>
+<pre><code>for dbinst in `/opt/ibm/db2/V9.7/instance/db2ilist`; do
+  su -l $dbinst -c &quot;db2 force applications all; db2 terminate; db2stop; db2licd -end&quot;
+done</code></pre></td>
+</tr>
+<tr>
+<td><p>sdsm</p>
+<p>sdss</p></td>
+<td><h4 id="disable-db2-fault-monitor">Disable DB2 Fault Monitor</h4>
+<pre><code>/opt/ibm/db2/V9.7/bin/db2fmcu -d 
+telinit q</code></pre></td>
+</tr>
+<tr>
+<td><p>sdsm</p>
+<p>sdss</p></td>
+<td><h4 id="clean-memory-for-any-db2-related-libraries">Clean memory for any DB2 related libraries</h4>
+<pre><code>for dbinst in `/opt/ibm/db2/V9.7/instance/db2ilist`; do
+  su -l $dbinst -c &quot;ipclean&quot;
+done</code></pre></td>
+</tr>
+<tr>
+<td><p>sdsm</p>
+<p>sdss</p></td>
+<td><h4 id="check-that-no-db2-libraries-are-in-memory">Check that no DB2 libraries are in memory</h4>
+<pre><code>lsof +D /opt/ibm/db2/V9.7</code></pre></td>
+</tr>
+<tr>
+<td><p>sdsm</p>
+<p>sdss</p></td>
+<td><h4 id="shutting-down-sds-administrative-services">Shutting down SDS administrative services</h4>
+<pre><code>for dsinst in `idsilist 2&gt;&amp;1 | grep -v &#39;Directory server instance(s):&#39;`; do
+  ibmdiradm -I $dsinst -k
+done</code></pre></td>
+</tr>
+</tbody>
+</table>
+<h3 id="update-packages">Update packages</h3>
+<p>This chapter doesn't include updating eWAS, and the Web Administration Tool. Please refer to "Appendix B - Installing Embedded WAS server, and Web Administration Tool" for how to update.</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th><p><strong>Server</strong></p></th>
+<th><p><strong>Task</strong></p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><p>sdsm</p>
+<p>sdss</p></td>
+<td><h4 id="set-fix-pack-6.3.1.19-location">Set Fix Pack 6.3.1.19 location</h4>
+<pre><code>export INSTALL_DIR=/net/files/srv/install/sdsfps/63119/linux64</code></pre></td>
+</tr>
+<tr>
+<td><p>sdsm</p>
+<p>sdss</p></td>
+<td><h4 id="update-gsk-to-8.0.50.67">Update GSK to 8.0.50.67</h4>
+<pre><code>rpm -Uvh \
+$INSTALL_DIR/8.0.50.67-ISS-GSKIT-LinuxX64-FP0067/64/gskcrypt64-8.0.50.67.linux.x86_64.rpm \
+$INSTALL_DIR/8.0.50.67-ISS-GSKIT-LinuxX64-FP0067/64/gskssl64-8.0.50.67.linux.x86_64.rpm</code></pre></td>
+</tr>
+<tr>
+<td><p>sdsm</p>
+<p>sdss</p></td>
+<td><h4 id="update-db2-ese-to-9.7.0.11">Update DB2 ESE to 9.7.0.11</h4>
+<pre><code>$INSTALL_DIR/v9.7fp11_linuxx64_universal_fixpack/universal/installFixPack -b /opt/ibm/db2/V9.7</code></pre></td>
+</tr>
+<tr>
+<td><p>sdsm</p>
+<p>sdss</p></td>
+<td><h4 id="update-instances">Update instances</h4>
+<pre><code>for dbinst in `/opt/ibm/db2/V9.7/instance/db2ilist`; do
+  /opt/ibm/db2/V9.7/instance/db2iupdt $dbinst
+done</code></pre></td>
+</tr>
+<tr>
+<td><p>sdsm</p>
+<p>sdss</p></td>
+<td><h4 id="update-and-rebind-all-databases-in-all-instances">Update and rebind all databases in all instances</h4>
+<pre><code>for dbinst in `/opt/ibm/db2/V9.7/instance/db2ilist`; do
+  su -l $dbinst -c &quot;db2start&quot;
+  su -l $dbinst -c &quot;/usr/local/bin/db2_offline_backup_all.sh&quot;
+  su -l $dbinst -c &quot;/usr/local/bin/db2_update_all.sh&quot;
+  su -l $dbinst -c &quot;/usr/local/bin/db2_rebind_all.sh&quot;
+done</code></pre></td>
+</tr>
+<tr>
+<td><p>sdsm</p>
+<p>sdss</p></td>
+<td><h4 id="enable-automatic-start-of-services-through-db2-fault-monitor">Enable automatic start of services through DB2 Fault Monitor</h4>
+<pre><code>/opt/ibm/db2/V9.7/bin/db2fmcu -u -p /opt/ibm/db2/V9.7/bin/db2fmcd
+telinit q</code></pre></td>
+</tr>
+<tr>
+<td><p>sdsm</p>
+<p>sdss</p></td>
+<td><h4 id="update-sds-to-6.3.1.19">Update SDS to 6.3.1.19</h4>
+<pre><code>(cd $INSTALL_DIR/6.3.1.19-ISS-ISDS-LinuxX64-IF0019; echo 1 | ./idsinstall -u)</code></pre></td>
+</tr>
+<tr>
+<td><p>sdsm</p>
+<p>sdss</p></td>
+<td><h4 id="update-sds-jdk-to-6.0.26.0">Update SDS JDK to 6.0.26.0</h4>
+<pre><code>mv /opt/ibm/ldap/V6.3.1/java /opt/ibm/ldap/V6.3.1/java_old
+tar xf $INSTALL_DIR/6.0.16.26-ISS-JAVA-LinuxX64-FP0026/6.0.16.26-ISS-JAVA-LinuxX64-FP0026.tar -C /opt/ibm/ldap/V6.3.1</code></pre></td>
+</tr>
+</tbody>
+</table>
+<h3 id="start-everything">Start … everything</h3>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th><p><strong>Server</strong></p></th>
+<th><p><strong>Task</strong></p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><p>sdsm</p>
+<p>sdss</p></td>
+<td><h4 id="starting-sds-administrative-services">Starting SDS administrative services</h4>
+<pre><code>for dsinst in `idsilist 2&gt;&amp;1 | grep -v &#39;Directory server instance(s):&#39;`; do
+  ibmdiradm -I $dsinst
+done</code></pre>
+<p>NB: DB2 is started automatically by the administrative services</p></td>
+</tr>
+<tr>
+<td><p>sdsm</p>
+<p>sdss</p></td>
+<td><h4 id="starting-sds-slapd-services">Starting SDS slapd services</h4>
+<pre><code>for dsinst in `idsilist 2&gt;&amp;1 | grep -v &#39;Directory server instance(s):&#39;`; do
+  idsslapd -I $dsinst
+done</code></pre></td>
+</tr>
+</tbody>
+</table>
+<h3 id="post-configuration">Post configuration</h3>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th><p><strong>Server</strong></p></th>
+<th><p><strong>Task</strong></p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><p>sdsm</p>
+<p>sdss</p></td>
+<td><h4 id="add-custom-ca-signer-certificate-to-default-ssl-truststore-for-command-line-tools-1">Add custom CA signer certificate to default SSL truststore for command-line tools</h4>
+<p>The SDS client tools keystore have been overwritten during the update, so you need to reimport your custom CA again.</p>
+<pre><code>/usr/local/ibm/gsk8_64/bin/gsk8capicmd_64 -cert -add -db /opt/ibm/ldap/V6.3.1/etc/ldapkey.kdb -pw ssl_password -type cms -label example-ca -file /net/main/srv/common-setup/ssl/cacert.pem -format ascii -trust enable
+/usr/local/ibm/gsk8_64/bin/gsk8capicmd_64 -cert -list -db /opt/ibm/ldap/V6.3.1/etc/ldapkey.kdb -pw ssl_password</code></pre></td>
+</tr>
+<tr>
+<td><p>sdsm</p>
+<p>sdss</p></td>
+<td><h4 id="check-that-ids-command-line-tools-can-use-ssl">Check that ids* command line tools can use SSL</h4>
+<pre><code>idsldapsearch -h sdsm.example.com -p 636 -Z -D cn=root -w passw0rd -b &quot;&quot; -s sub &quot;(objectclass=organization)&quot;</code></pre></td>
+</tr>
+</tbody>
+</table>
+<h3 id="updating-embedded-was-server-and-web-administration-tool">Updating Embedded WAS server, and Web Administration Tool</h3>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th><p><strong>Server</strong></p></th>
+<th><p><strong>Task</strong></p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><p>sdsm</p>
+<p>sdss</p></td>
+<td><h4 id="set-fix-pack-6.3.1.19-location-1">Set Fix Pack 6.3.1.19 location</h4>
+<pre><code>export INSTALL_DIR=/net/files/srv/install/sdsfps/63119/linux64</code></pre></td>
+</tr>
+<tr>
+<td><p>sdsm</p>
+<p>sdss</p></td>
+<td><h4 id="stop-server">Stop server</h4>
+<pre><code>/opt/ibm/ldap/V6.3.1/appsrv/profiles/TDSWebAdminProfile/bin/stopServer.sh server1</code></pre></td>
+</tr>
+<tr>
+<td><p>sdsm</p>
+<p>sdss</p></td>
+<td><h4 id="update-embedded-was">Update Embedded WAS</h4>
+<pre><code>if [ -d /tmp/updi ]; then rm -fr /tmp/updi/*; else mkdir /tmp/updi; fi
+(cd /tmp/updi; unzip $INSTALL_DIR/7.0.0.41-ISS-WASEmbeded-LinuxX64-FP0000041/7.0.0.41-WS-UPDI-LinuxAMD64.zip)
+/tmp/updi/UpdateInstaller/install -OPT silentInstallLicenseAcceptance=&quot;true&quot; -OPT allowNonRootSilentInstall=&quot;true&quot; -OPT disableOSPrereqChecking=&quot;true&quot; -OPT disableEarlyPrereqChecking=&quot;true&quot; -OPT installLocation=&quot;/opt/IBM/WebSphere/UpdateInstaller&quot; -silent
+/opt/IBM/WebSphere/UpdateInstaller/update.sh -OPT checkFilePermissions=&quot;true&quot; -W maintenance.package=&quot;$INSTALL_DIR/7.0.0.41-ISS-WASEmbeded-LinuxX64-FP0000041&quot; -OPT disableNonBlockingPrereqChecking=&quot;true&quot; -W product.location=&quot;/opt/ibm/ldap/V6.3.1/appsrv&quot;  -W update.type=&quot;install&quot; -silent</code></pre></td>
+</tr>
+<tr>
+<td><p>sdsm</p>
+<p>sdss</p></td>
+<td><h4 id="verify-ewas-version">Verify eWAS version</h4>
+<pre><code>/opt/ibm/ldap/V6.3.1/appsrv/bin/versionInfo.sh</code></pre></td>
+</tr>
+<tr>
+<td><p>sdsm</p>
+<p>sdss</p></td>
+<td><h4 id="clean-up">Clean up</h4>
+<pre><code>rm -fr /tmp/updi</code></pre></td>
+</tr>
+<tr>
+<td><p>sdsm</p>
+<p>sdss</p></td>
+<td><h4 id="update-web-administration-tool-application">Update Web Administration Tool application</h4>
+<pre><code>(cd $INSTALL_DIR/6.3.1.19-ISS-ISDS-LinuxX64-IF0019 &amp;&amp; echo 1 | ./idsinstall -u)</code></pre></td>
+</tr>
+<tr>
+<td><p>sdsm</p>
+<p>sdss</p></td>
+<td><h4 id="redeploy-web-administration-application">Redeploy Web Administration application</h4>
+<pre><code>cd /opt/ibm/ldap/V6.3.1/idstools/
+./deploy_IDSWebApp</code></pre></td>
+</tr>
+<tr>
+<td><p>sdsm</p>
+<p>sdss</p></td>
+<td><h4 id="verify-web-administration-tool-deployment">Verify Web Administration Tool deployment</h4>
+<pre><code>/opt/ibm/ldap/V6.3.1/idstools/deploy_IDSWebApp -v</code></pre></td>
+</tr>
+<tr>
+<td><p>sdsm</p>
+<p>sdss</p></td>
+<td><h4 id="disable-node-administrative-security">Disable node administrative security</h4>
+<p>FP19 forgets to disable security on the profile, so you have to disable it yourself</p>
+<pre><code>/opt/ibm/ldap/V6.3.1/appsrv/profiles/TDSWebAdminProfile/bin/stopServer.sh server1 -username wasadmin -password secret
+/opt/ibm/ldap/V6.3.1/appsrv/bin/wsadmin.sh -conntype NONE -profileName TDSWebAdminProfile -c &quot;$AdminApp securityoff&quot;</code></pre></td>
+</tr>
+<tr>
+<td><p>sdsm</p>
+<p>sdss</p></td>
+<td><h4 id="start-server">Start server</h4>
+<pre><code>/opt/ibm/ldap/V6.3.1/idstools/bin/startWebadminApp</code></pre></td>
+</tr>
+</tbody>
+</table>
+<h1 id="references">References</h1>
+<ul>
+<li><a href="https://www.ibm.com/support/knowledgecenter/en/SSVJJU_6.3.1/com.ibm.IBMDS.doc_6.3.1/welcome.htm">IBM Security Directory Server V6.3.1 Knowledge Center</a></li>
+<li><a href="https://www.ibm.com/support/knowledgecenter/en/SSVJJU_6.3.1.5/com.ibm.IBMDS.doc_6.3.1.5/welcome.html">IBM Security Directory Server V6.3.1.5 Knowledge Center</a></li>
+<li><a href="http://pic.dhe.ibm.com/infocenter/zos/v1r12/topic/com.ibm.zos.r12.glpa200/tivp2p.htm#tivp2p">IBM Tivoli Directory Server for z/OS V1R12.0 - Creating a peer-to-peer replication topology</a> (This has better configuration examples than the infocenter for distributed systems)</li>
+<li><a href="http://www-01.ibm.com/support/docview.wss?uid=swg21396012">IBM TN1396012: Syncing data between two servers</a></li>
+<li><a href="https://www.ibm.com/developerworks/community/wikis/home?lang=en#!/wiki/Anything%20about%20Tivoli/page/Enable%20SHA-256%20as%20password%20encryption%20algorithm%20in%20Tivoli%20Directory%20Server%206.3">Enable SHA-256 as password encryption algorithm in Tivoli Directory Server 6.3</a></li>
+<li><a href="http://www.ibm.com/developerworks/tivoli/library/t-debugrepitds/">Debugging Replication in IBM Tivoli Directory Server</a></li>
+<li><a href="http://www.ibm.com/developerworks/tivoli/library/t-tdssync/index.html?ca=dat">Approaches for solving problems with Tivoli Directory Server synchronization</a></li>
+<li><a href="http://www-01.ibm.com/support/docview.wss?uid=swg27009778">Recommended fixes for IBM Security Directory Server (LDAP)</a></li>
+<li><a href="https://www-304.ibm.com/software/brandcatalog/ismlibrary/details?catalog.label=1TW10TD0B">Tivoli Directory Server Plug-in for Custom Password Policy Rules</a></li>
+<li><a href="https://www-304.ibm.com/software/brandcatalog/ismlibrary/details?catalog.label=1TW10TD0H">IBM Tivoli® Directory Server backup using IBM Tivoli® Storage Manager</a></li>
+<li><a href="http://www.redbooks.ibm.com/abstracts/redp4258.html">Performance Tuning for IBM Security Directory Server</a></li>
+</ul>
+<p>  /</p>
+</body>
+</html>

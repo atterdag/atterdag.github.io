@@ -1,0 +1,3082 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.13" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>IBM DB2 11.1 AWSE console installation</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<nav class="top"><a href="../">atterdag.github.io</a><a href="db2-11-1-awse-console-installation.md" download>Download Markdown</a><a href="https://valdemar.lemche.net">Blog</a></nav>
+<div class="note">Written between 2014 and 2018 for SUSE Linux Enterprise Server. Host names under example.com and passwords such as passw0rd are placeholders. IBM, DB2, WebSphere and the other IBM product names are trademarks of IBM Corp.; this is an independent guide, not IBM documentation.</div>
+<header id="title-block-header">
+<h1 class="title">IBM DB2 11.1 AWSE console installation</h1>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#ibm-db2-awse-11.1-console-installation" id="toc-ibm-db2-awse-11.1-console-installation">IBM DB2 AWSE 11.1 Console Installation</a></li>
+<li><a href="#environment-type-mark-with-x" id="toc-environment-type-mark-with-x">Environment Type (Mark with X):</a></li>
+<li><a href="#infrastructure-overview" id="toc-infrastructure-overview">Infrastructure Overview</a>
+<ul>
+<li><a href="#configuration-details" id="toc-configuration-details">Configuration Details</a>
+<ul>
+<li><a href="#users-and-groups" id="toc-users-and-groups">Users and groups:</a></li>
+</ul></li>
+<li><a href="#network-environment" id="toc-network-environment">Network Environment:</a>
+<ul>
+<li><a href="#nodes" id="toc-nodes">Nodes:</a></li>
+<li><a href="#domain-name-system" id="toc-domain-name-system">Domain Name System:</a></li>
+<li><a href="#networks" id="toc-networks">Networks:</a></li>
+</ul></li>
+<li><a href="#database-instances" id="toc-database-instances">Database Instances:</a>
+<ul>
+<li><a href="#db2111-1db2inst1" id="toc-db2111-1db2inst1">db2111-1/db2inst1:</a></li>
+<li><a href="#db2111-2db2inst1" id="toc-db2111-2db2inst1">db2111-2/db2inst1:</a></li>
+</ul></li>
+</ul></li>
+<li><a href="#security" id="toc-security">Security:</a>
+<ul>
+<li><a href="#ldap" id="toc-ldap">LDAP</a></li>
+<li><a href="#mail" id="toc-mail">Mail</a></li>
+<li><a href="#nfs-servers" id="toc-nfs-servers">NFS Servers</a>
+<ul>
+<li><a href="#installation-files" id="toc-installation-files">Installation files</a></li>
+<li><a href="#other-files" id="toc-other-files">Other files</a></li>
+</ul></li>
+</ul></li>
+<li><a href="#installation-steps" id="toc-installation-steps">Installation steps</a>
+<ul>
+<li><a href="#common-configuration-and-installations-for-all-nodes" id="toc-common-configuration-and-installations-for-all-nodes">Common configuration, and installations for all nodes</a>
+<ul>
+<li><a href="#os-preparation" id="toc-os-preparation">OS preparation</a></li>
+<li><a href="#installing-ibm-db2-awse" id="toc-installing-ibm-db2-awse">Installing IBM DB2 AWSE</a></li>
+<li><a href="#create-the-global-db2-configuration" id="toc-create-the-global-db2-configuration">Create the global DB2 configuration</a></li>
+<li><a href="#create-the-first-db2-database-instance" id="toc-create-the-first-db2-database-instance">Create the first DB2 database instance</a></li>
+<li><a href="#start-and-configure-the-instance" id="toc-start-and-configure-the-instance">Start, and configure the instance</a></li>
+</ul></li>
+<li><a href="#create-high-availability-environment" id="toc-create-high-availability-environment">Create high availability environment</a>
+<ul>
+<li><a href="#initial-os-configuration-and-pre-checks-on-both-nodes" id="toc-initial-os-configuration-and-pre-checks-on-both-nodes">Initial OS configuration, and pre-checks on both nodes</a></li>
+<li><a href="#setup-db2-high-availability-disaster-recovery-hadr" id="toc-setup-db2-high-availability-disaster-recovery-hadr">Setup DB2 High Availability Disaster Recovery (HADR)</a></li>
+<li><a href="#configure-automatic-client-rerouting" id="toc-configure-automatic-client-rerouting">Configure automatic client rerouting</a></li>
+<li><a href="#test-failover" id="toc-test-failover">Test failover</a></li>
+<li><a href="#configure-websphere-application-server-to-support-client-rerouting" id="toc-configure-websphere-application-server-to-support-client-rerouting">Configure WebSphere Application Server to support client rerouting</a></li>
+<li><a href="#configure-the-tivoli-system-automation-tsa-cluster" id="toc-configure-the-tivoli-system-automation-tsa-cluster">Configure the Tivoli System Automation (TSA) cluster</a></li>
+<li><a href="#tsa-failover-test" id="toc-tsa-failover-test">TSA failover test</a></li>
+</ul></li>
+<li><a href="#enable-db2-ssl-communication" id="toc-enable-db2-ssl-communication">Enable DB2 SSL communication</a>
+<ul>
+<li><a href="#configure-ssl-configuration-on-server-instance" id="toc-configure-ssl-configuration-on-server-instance">Configure SSL configuration on server instance</a></li>
+<li><a href="#configure-websphere-application-server-to-support-encrypted-communication" id="toc-configure-websphere-application-server-to-support-encrypted-communication">Configure WebSphere Application Server to support encrypted communication</a></li>
+</ul></li>
+<li><a href="#enable-db2-native-encryption-for-data-at-rest-encryption-dare" id="toc-enable-db2-native-encryption-for-data-at-rest-encryption-dare">Enable DB2 Native Encryption for Data At Rest Encryption (DARE)</a>
+<ul>
+<li><a href="#initial-instance-configuration-and-create-a-new-encrypted-db" id="toc-initial-instance-configuration-and-create-a-new-encrypted-db">Initial instance configuration, and create a new encrypted DB</a></li>
+<li><a href="#encrypt-an-existing-database" id="toc-encrypt-an-existing-database">Encrypt an existing database</a></li>
+<li><a href="#encrypt-an-existing-hadr-database" id="toc-encrypt-an-existing-hadr-database">Encrypt an existing HADR database</a></li>
+</ul></li>
+<li><a href="#some-helpful-commands" id="toc-some-helpful-commands">Some helpful commands</a></li>
+<li><a href="#some-helpful-scripts" id="toc-some-helpful-scripts">Some helpful scripts</a>
+<ul>
+<li><a href="#scripts-for-daily-maintenance" id="toc-scripts-for-daily-maintenance">Scripts for daily maintenance</a></li>
+<li><a href="#scripts-for-fixpack-post-installation-steps" id="toc-scripts-for-fixpack-post-installation-steps">Scripts for fixpack post installation steps</a></li>
+<li><a href="#create-sysv-start-up-scripts" id="toc-create-sysv-start-up-scripts">Create SysV start-up scripts</a></li>
+</ul></li>
+<li><a href="#db2-clients" id="toc-db2-clients">DB2 clients</a>
+<ul>
+<li><a href="#install-db2-client-product" id="toc-install-db2-client-product">Install DB2 client product</a></li>
+<li><a href="#installing-data-studio-components" id="toc-installing-data-studio-components">Installing Data Studio components</a></li>
+</ul></li>
+</ul></li>
+<li><a href="#updating-db2" id="toc-updating-db2">Updating DB2</a>
+<ul>
+<li><a href="#installing-a-db2-fixpack" id="toc-installing-a-db2-fixpack">Installing a DB2 fixpack</a>
+<ul>
+<li><a href="#for-standalone-servers" id="toc-for-standalone-servers">For standalone servers</a></li>
+<li><a href="#for-clustered-servers-with-tsa" id="toc-for-clustered-servers-with-tsa">For clustered servers with TSA</a></li>
+</ul></li>
+</ul></li>
+<li><a href="#uninstalling-db2" id="toc-uninstalling-db2">Uninstalling DB2</a></li>
+</ul>
+</nav>
+<h1 id="ibm-db2-awse-11.1-console-installation">IBM DB2 AWSE 11.1 Console Installation</h1>
+<p><em>Installing IBM DB2 Advanced Workgroup Server Edition 11.1.0.1, configure DB2 Native Encryption, high availability disaster recovery (HADR), and Tivoli System Automation (TSA) using only commands on SuSE Linux Enterprise Server 12 SP2</em></p>
+<p><em>*** Contact Valdemar Lemche &lt;valdemar@lemche.net&gt; for latest version ***</em></p>
+<h1 id="environment-type-mark-with-x">Environment Type (Mark with X):</h1>
+<table>
+<thead>
+<tr>
+<th><p>Production</p></th>
+<th><p>Testing</p></th>
+<th><p>Sandbox</p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td></td>
+<td></td>
+<td><p>X</p></td>
+</tr>
+</tbody>
+</table>
+<h1 id="infrastructure-overview">Infrastructure Overview</h1>
+<p><em>Fill out anything applicable, and add additional rows and tables if needed.</em></p>
+<h2 id="configuration-details">Configuration Details</h2>
+<h3 id="users-and-groups">Users and groups:</h3>
+<h4 id="general-user-informations">General User Informations</h4>
+<table>
+<thead>
+<tr>
+<th><p><strong>Purpose</strong></p></th>
+<th><p><strong>User name</strong></p></th>
+<th><p><strong>Password</strong></p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><p>DB2 instance user</p></td>
+<td><p>db2inst1</p></td>
+<td><p>passw0rd</p></td>
+</tr>
+<tr>
+<td><p>DB2 administration server user</p></td>
+<td><p>dasusr1</p></td>
+<td><p>passw0rd</p></td>
+</tr>
+<tr>
+<td><p>DB2 fenced user</p></td>
+<td><p>db2fenc1</p></td>
+<td><p>passw0rd</p></td>
+</tr>
+<tr>
+<td><p>DB2 runtime user</p></td>
+<td><p>db2run1</p></td>
+<td><p>passw0rd</p></td>
+</tr>
+<tr>
+<td><p>DB2 privileged user</p></td>
+<td><p>db2usr1</p></td>
+<td><p>passw0rd</p></td>
+</tr>
+</tbody>
+</table>
+<h4 id="general-group-informations">General Group Informations</h4>
+<table>
+<thead>
+<tr>
+<th><p><strong>Purpose</strong></p></th>
+<th><p><strong>Group name</strong></p></th>
+<th><p><strong>Members</strong></p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><p>DB2 instances users</p></td>
+<td><p>db2iadm1</p></td>
+<td><p>db2inst1, db2fenc1</p></td>
+</tr>
+<tr>
+<td><p>DB2 Administration Server users</p></td>
+<td><p>dasadm1</p></td>
+<td><p>dasusr1</p></td>
+</tr>
+<tr>
+<td><p>DB2 Fenced users</p></td>
+<td><p>db2fadm1</p></td>
+<td><p>db2fenc1</p></td>
+</tr>
+<tr>
+<td><p>DB2 runtime users</p></td>
+<td><p>db2irun1</p></td>
+<td><p>db2irun1</p></td>
+</tr>
+<tr>
+<td><p>DB2 privileged users</p></td>
+<td><p>db2iusr1</p></td>
+<td><p>db2irun1</p></td>
+</tr>
+</tbody>
+</table>
+<h2 id="network-environment">Network Environment:</h2>
+<h3 id="nodes">Nodes:</h3>
+<table>
+<thead>
+<tr>
+<th><p><strong>Purpose</strong></p></th>
+<th><p><strong>FQDN</strong></p></th>
+<th><p><strong>Aliases</strong></p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><p>DB2 server 1</p></td>
+<td><p>db2111-1.example.com</p></td>
+<td></td>
+</tr>
+<tr>
+<td><p>DB2 server 2</p></td>
+<td><p>db2111-2.example.com</p></td>
+<td></td>
+</tr>
+<tr>
+<td><p>Cluster IP</p></td>
+<td><p>db2111.dmz.example.com</p></td>
+<td><p>db2.example.com</p></td>
+</tr>
+</tbody>
+</table>
+<h3 id="domain-name-system">Domain Name System:</h3>
+<table>
+<thead>
+<tr>
+<th><p>DNS server 1:</p></th>
+<th><p>172.16.226.20</p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><p>DNS server 2:</p></td>
+<td></td>
+</tr>
+<tr>
+<td><p>Domain name:</p></td>
+<td><p>example.com</p></td>
+</tr>
+<tr>
+<td><p>Domain search list:</p></td>
+<td><p>example.com,example.lan,dmz.example.com</p></td>
+</tr>
+</tbody>
+</table>
+<h3 id="networks">Networks:</h3>
+<table>
+<thead>
+<tr>
+<th><p><strong>Purpose</strong></p></th>
+<th><p><strong>Public Interface</strong></p></th>
+<th><p><strong>Heartbeat Interface</strong></p></th>
+<th><p><strong>Backup Interface</strong></p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><p>Network Address:</p></td>
+<td><p>172.16.226.0</p></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><p>Netmask:</p></td>
+<td><p>255.255.255.0</p></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><p>Gateway:</p></td>
+<td><p>172.16.226.254</p></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><p>db2111</p></td>
+<td><p>172.16.226.28</p></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><p>db2111-1</p></td>
+<td><p>172.16.226.26</p></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><p>db2111-2</p></td>
+<td><p>172.16.226.27</p></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2 id="database-instances">Database Instances:</h2>
+<h3 id="db2111-1db2inst1">db2111-1/db2inst1:</h3>
+<h4 id="general">General:</h4>
+<table>
+<thead>
+<tr>
+<th><p><strong>Host name:</strong></p></th>
+<th><p>db2111-1.example.com</p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><p><strong>Port:</strong></p></td>
+<td><p>50001</p></td>
+</tr>
+<tr>
+<td><p><strong>Name:</strong></p></td>
+<td><p>db2inst1</p></td>
+</tr>
+<tr>
+<td><p><strong>Password:</strong></p></td>
+<td><p>passw0rd</p></td>
+</tr>
+</tbody>
+</table>
+<h4 id="other-databases">Other databases:</h4>
+<table>
+<thead>
+<tr>
+<th><p><strong>Database:</strong></p></th>
+<th><p><strong>HADR partner:</strong></p></th>
+<th><p><strong>Runtime User:</strong></p></th>
+<th><p><strong>Runtime Password:</strong></p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><p>TOOLSDB</p></td>
+<td><p>NO</p></td>
+<td><p>db2inst1</p></td>
+<td><p>passw0rd</p></td>
+</tr>
+<tr>
+<td><p>HADRDB</p></td>
+<td><p>db2111-2/db2inst1</p></td>
+<td><p>db2inst1</p></td>
+<td><p>passw0rd</p></td>
+</tr>
+</tbody>
+</table>
+<h4 id="instance-configurations">Instance configurations</h4>
+<table>
+<thead>
+<tr>
+<th><p><strong>Context</strong></p></th>
+<th><p><strong>Setting</strong></p></th>
+<th><p><strong>Value</strong></p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><p>ADMIN</p></td>
+<td><p>DASADM_GROUP</p></td>
+<td><p>dasadm1</p></td>
+</tr>
+<tr>
+<td><p>ADMIN</p></td>
+<td><p>SCHED_ENABLE</p></td>
+<td><p>ON</p></td>
+</tr>
+<tr>
+<td><p>ADMIN</p></td>
+<td><p>SMTP_SERVER</p></td>
+<td><p>smtp</p></td>
+</tr>
+<tr>
+<td><p>ADMIN</p></td>
+<td><p>TOOLSCAT_INST</p></td>
+<td><p>db2inst1 TOOLSCAT_DB TOOLSDB</p></td>
+</tr>
+<tr>
+<td><p>db2set</p></td>
+<td><p>DB2_EVALUNCOMMITTED</p></td>
+<td><p>YES</p></td>
+</tr>
+<tr>
+<td><p>db2set</p></td>
+<td><p>DB2_INLIST_TO_NLJN</p></td>
+<td><p>YES</p></td>
+</tr>
+<tr>
+<td><p>DBM</p></td>
+<td><p>query_heap_sz</p></td>
+<td><p>32768</p></td>
+</tr>
+<tr>
+<td><p>DBM</p></td>
+<td><p>maxagents</p></td>
+<td><p>500</p></td>
+</tr>
+<tr>
+<td><p>DBM</p></td>
+<td><p>sheapthres</p></td>
+<td><p>0</p></td>
+</tr>
+</tbody>
+</table>
+<h4 id="instance-listening-ports">Instance listening ports</h4>
+<table>
+<thead>
+<tr>
+<th><p><strong>Port Name</strong></p></th>
+<th><p><strong>Port</strong></p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><p>DB2_db2inst1</p></td>
+<td><p>60000/tcp</p></td>
+</tr>
+<tr>
+<td><p>DB2_db2inst1_1</p></td>
+<td><p>60001/tcp</p></td>
+</tr>
+<tr>
+<td><p>DB2_db2inst1_2</p></td>
+<td><p>60002/tcp</p></td>
+</tr>
+<tr>
+<td><p>DB2_db2inst1_END</p></td>
+<td><p>60003/tcp</p></td>
+</tr>
+<tr>
+<td><p>db2c_db2inst1</p></td>
+<td><p>50001/tcp</p></td>
+</tr>
+<tr>
+<td><p>DB2_db2inst1_hadrdb_hadr</p></td>
+<td><p>55001/tcp</p></td>
+</tr>
+</tbody>
+</table>
+<h3 id="db2111-2db2inst1">db2111-2/db2inst1:</h3>
+<h4 id="general-1">General:</h4>
+<table>
+<thead>
+<tr>
+<th><p><strong>Host name:</strong></p></th>
+<th><p>db2111-2.example.com</p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><p><strong>Port:</strong></p></td>
+<td><p>50001</p></td>
+</tr>
+<tr>
+<td><p><strong>Name:</strong></p></td>
+<td><p>db2inst1</p></td>
+</tr>
+<tr>
+<td><p><strong>Password:</strong></p></td>
+<td><p>passw0rd</p></td>
+</tr>
+</tbody>
+</table>
+<h4 id="other-databases-1">Other databases:</h4>
+<table>
+<thead>
+<tr>
+<th><p><strong>Database:</strong></p></th>
+<th><p><strong>HADR partner:</strong></p></th>
+<th><p><strong>Runtime User:</strong></p></th>
+<th><p><strong>Runtime Password:</strong></p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><p>TOOLSDB</p></td>
+<td><p>NO</p></td>
+<td><p>db2inst1</p></td>
+<td><p>passw0rd</p></td>
+</tr>
+<tr>
+<td><p>HADRDB</p></td>
+<td><p>db2111-1/db2inst1</p></td>
+<td><p>db2inst1</p></td>
+<td><p>passw0rd</p></td>
+</tr>
+</tbody>
+</table>
+<h4 id="instance-configurations-1">Instance configurations</h4>
+<table>
+<thead>
+<tr>
+<th><p><strong>Context</strong></p></th>
+<th><p><strong>Setting</strong></p></th>
+<th><p><strong>Value</strong></p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><p>ADMIN</p></td>
+<td><p>DASADM_GROUP</p></td>
+<td><p>dasadm1</p></td>
+</tr>
+<tr>
+<td><p>ADMIN</p></td>
+<td><p>SCHED_ENABLE</p></td>
+<td><p>ON</p></td>
+</tr>
+<tr>
+<td><p>ADMIN</p></td>
+<td><p>SMTP_SERVER</p></td>
+<td><p>smtp</p></td>
+</tr>
+<tr>
+<td><p>ADMIN</p></td>
+<td><p>TOOLSCAT_INST</p></td>
+<td><p>db2inst1 TOOLSCAT_DB TOOLSDB</p></td>
+</tr>
+<tr>
+<td><p>db2set</p></td>
+<td><p>DB2_EVALUNCOMMITTED</p></td>
+<td><p>YES</p></td>
+</tr>
+<tr>
+<td><p>db2set</p></td>
+<td><p>DB2_INLIST_TO_NLJN</p></td>
+<td><p>YES</p></td>
+</tr>
+<tr>
+<td><p>DBM</p></td>
+<td><p>query_heap_sz</p></td>
+<td><p>32768</p></td>
+</tr>
+<tr>
+<td><p>DBM</p></td>
+<td><p>maxagents</p></td>
+<td><p>500</p></td>
+</tr>
+<tr>
+<td><p>DBM</p></td>
+<td><p>sheapthres</p></td>
+<td><p>0</p></td>
+</tr>
+</tbody>
+</table>
+<h4 id="instance-listening-ports-1">Instance listening ports</h4>
+<table>
+<thead>
+<tr>
+<th><p><strong>Port Name</strong></p></th>
+<th><p><strong>Port</strong></p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><p>DB2_db2inst1</p></td>
+<td><p>60000/tcp</p></td>
+</tr>
+<tr>
+<td><p>DB2_db2inst1_1</p></td>
+<td><p>60001/tcp</p></td>
+</tr>
+<tr>
+<td><p>DB2_db2inst1_2</p></td>
+<td><p>60002/tcp</p></td>
+</tr>
+<tr>
+<td><p>DB2_db2inst1_END</p></td>
+<td><p>60003/tcp</p></td>
+</tr>
+<tr>
+<td><p>db2c_db2inst1</p></td>
+<td><p>50001/tcp</p></td>
+</tr>
+<tr>
+<td><p>DB2_db2inst1_hadrdb_hadr</p></td>
+<td><p>55001/tcp</p></td>
+</tr>
+</tbody>
+</table>
+<h1 id="security">Security:</h1>
+<h3 id="ldap">LDAP</h3>
+<table>
+<thead>
+<tr>
+<th><p><strong>LDAP host name:</strong></p></th>
+<th><p>ldap.example.com</p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><p><strong>LDAP port:</strong></p></td>
+<td><p>636</p></td>
+</tr>
+<tr>
+<td><p><strong>LDAP Type</strong></p></td>
+<td><p>IDS</p></td>
+</tr>
+<tr>
+<td><p><strong>BaseDN:</strong></p></td>
+<td><p>o=example</p></td>
+</tr>
+<tr>
+<td><p><strong>Bind DN:</strong></p></td>
+<td><p>cn=ldapbind,ou=DSA,o=example</p></td>
+</tr>
+<tr>
+<td><p><strong>Bind DN Password:</strong></p></td>
+<td><p>passw0rd</p></td>
+</tr>
+<tr>
+<td><p><strong>User Filter:</strong></p></td>
+<td><p>(objectclass=inetOrgPerson)</p></td>
+</tr>
+<tr>
+<td><p><strong>Group Filter:</strong></p></td>
+<td><p>(objectclass=groupOfNames)</p></td>
+</tr>
+</tbody>
+</table>
+<h3 id="mail">Mail</h3>
+<table>
+<thead>
+<tr>
+<th><p><strong>Mail exchange host:</strong></p></th>
+<th><p>smtp.example.com</p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><p><strong>MX user:</strong></p></td>
+<td></td>
+</tr>
+<tr>
+<td><p><strong>MX user password:</strong></p></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2 id="nfs-servers">NFS Servers</h2>
+<h3 id="installation-files">Installation files</h3>
+<table>
+<thead>
+<tr>
+<th><p><strong>URL:</strong></p></th>
+<th><p>files.example.com/srv</p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><p><strong>Mount point:</strong></p></td>
+<td><p>/net/files/srv (using automount)</p></td>
+</tr>
+</tbody>
+</table>
+<h3 id="other-files">Other files</h3>
+<table>
+<thead>
+<tr>
+<th><p><strong>URL:</strong></p></th>
+<th><p>main.example.com/srv</p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><p><strong>Mount point:</strong></p></td>
+<td><p>/net/main/srv (using automount)</p></td>
+</tr>
+</tbody>
+</table>
+<h1 id="installation-steps">Installation steps</h1>
+<p>All commands are run as root unless otherwise specified. Of you are comfortable becoming root using <code>sudo -i</code>, and then run all commands as such, then imagine if you would, that all commands are prefixed with a <code>sudo -i</code>.</p>
+<h2 id="common-configuration-and-installations-for-all-nodes">Common configuration, and installations for all nodes</h2>
+<h3 id="os-preparation">OS preparation</h3>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th><p><strong>Server</strong></p></th>
+<th><p><strong>Task</strong></p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><p>db2111-1</p>
+<p>db2111-2</p></td>
+<td><p>Disable apparmor - Either disable it entirely or put it in complain mode</p>
+<pre><code>yast apparmor</code></pre></td>
+</tr>
+<tr>
+<td><p>db2111-1</p>
+<p>db2111-2</p></td>
+<td><p>Disable firewall</p>
+<pre><code>yast firewall disable
+yast firewall startup manual</code></pre></td>
+</tr>
+<tr>
+<td><p>db2111-1</p>
+<p>db2111-2</p></td>
+<td><p>Increase “number of files open” limit for root</p>
+<pre><code>mkdir /etc/security/limits.d
+cat &gt; /etc/security/limits.d/root.conf &lt;&lt; EOF
+root             soft   nofile           20000
+root             hard   nofile           20000
+EOF
+
+logout</code></pre>
+<p>And log in again</p></td>
+</tr>
+<tr>
+<td><p>db2111-1</p>
+<p>db2111-2</p></td>
+<td><p>Use BASH!</p>
+<pre><code>bash</code></pre></td>
+</tr>
+<tr>
+<td><p>db2111-1</p>
+<p>db2111-2</p></td>
+<td><p>Setup an alias for l</p>
+<pre><code>alias l=&#39;ls -aFl&#39;</code></pre></td>
+</tr>
+<tr>
+<td><p>db2111-1</p>
+<p>db2111-2</p></td>
+<td><p>Ensure sufficient space is available on /opt</p>
+<pre><code>lvextend -L5G system/opt
+xfs_growfs /opt</code></pre></td>
+</tr>
+<tr>
+<td><p>db2111-1</p>
+<p>db2111-2</p></td>
+<td><p>Ensure sufficient space is available on /home</p>
+<pre><code>lvextend -L2G system/home
+xfs_growfs /home</code></pre></td>
+</tr>
+<tr>
+<td><p>db2111-1</p>
+<p>db2111-2</p></td>
+<td><p>Ensure sufficient space is available on /tmp</p>
+<pre><code>lvextend -L+512M system/tmp
+xfs_growfs /tmp</code></pre></td>
+</tr>
+<tr>
+<td><p>db2111-1</p>
+<p>db2111-2</p></td>
+<td><p>Install required packages</p>
+<pre><code>zypper install -y libaio1 libstdc++6-32bit pam-32bit </code></pre></td>
+</tr>
+</tbody>
+</table>
+<h3 id="installing-ibm-db2-awse">Installing IBM DB2 AWSE</h3>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th><p><strong>Server</strong></p></th>
+<th><p><strong>Task</strong></p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><p>db2111-1</p>
+<p>db2111-2</p></td>
+<td><p>Install DB2 Advanced Workgroup Server Edition (AWSE) 11.1 GA (11.1.0.0)</p>
+<pre><code>/net/files/srv/install/db2awse/1110/linux64/server_awse_o/db2_install -b /opt/ibm/db2/V11.1 -p SERVER -n</code></pre></td>
+</tr>
+<tr>
+<td><p>db2111-1</p>
+<p>db2111-2</p></td>
+<td><p>Update to fixpack 1</p>
+<pre><code>/net/files/srv/install/db2fps/11101/universal/installFixPack -b /opt/ibm/db2/V11.1 -n</code></pre></td>
+</tr>
+<tr>
+<td><p>db2111-1</p>
+<p>db2111-2</p></td>
+<td><p>You can also install a later fixpack directly</p>
+<pre><code>/net/files/srv/install/db2fps/11101/universal/db2_install -b /opt/ibm/db2/V11.1 -p SERVER -y -n</code></pre></td>
+</tr>
+<tr>
+<td><p>db2111-1</p>
+<p>db2111-2</p></td>
+<td><p>Install DB2 WSE license</p>
+<pre><code>/opt/ibm/db2/V11.1/adm/db2licm -a /net/files/srv/install/db2lic/111/awse_c/db2/license/db2awse_c.lic</code></pre></td>
+</tr>
+</tbody>
+</table>
+<h3 id="create-the-global-db2-configuration">Create the global DB2 configuration</h3>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th><p><strong>Server</strong></p></th>
+<th><p><strong>Task</strong></p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><p>db2111-1</p>
+<p>db2111-2</p></td>
+<td><h4 id="create-db2-administrative-accounts">Create DB2 administrative accounts</h4>
+<p>Create the DB2 common groups</p>
+<pre><code>groupadd -g 1000 dasadm1
+groupadd -g 1001 db2fadm1
+groupadd -g 1002 db2iadm1</code></pre>
+<p>Create the DB2 administration server (DAS) user</p>
+<pre><code>yast users add username=dasusr1 uid=1000 password=passw0rd gid=1000 type=local</code></pre>
+<p>Create a DB2 fenced user</p>
+<pre><code>yast users add username=db2fenc1 uid=1001 password=passw0rd gid=1001 type=local</code></pre></td>
+</tr>
+<tr>
+<td><p>db2111-1</p>
+<p>db2111-2</p></td>
+<td><p>Create a DAS instance</p>
+<pre><code>/opt/ibm/db2/V11.1/instance/dascrt -u dasusr1</code></pre></td>
+</tr>
+<tr>
+<td><p>db2111-1</p>
+<p>db2111-2</p></td>
+<td><p>Enable DB2 fault monitor</p>
+<pre><code>/opt/ibm/db2/V11.1/bin/db2fmcu -u -p /opt/ibm/db2/V11.1/bin/db2fmcd
+telinit q</code></pre></td>
+</tr>
+<tr>
+<td><p>db2111-1</p>
+<p>db2111-2</p></td>
+<td><h4 id="create-some-day-to-day-users-and-groups">Create some day-to-day users, and groups</h4>
+<p>Create some DB2 groups</p>
+<pre><code>groupadd -g 1003 db2iusr1
+groupadd -g 1004 db2irun1</code></pre>
+<p>Add DB2 runtime user, and normal DB2 user to DB2 server</p>
+<pre><code>yast users add username=db2usr1 uid=1003 password=passw0rd grouplist=db2iusr1 type=local
+yast users add username=db2run1 uid=1004 password=passw0rd grouplist=db2irun1 type=local</code></pre></td>
+</tr>
+</tbody>
+</table>
+<h3 id="create-the-first-db2-database-instance">Create the first DB2 database instance</h3>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th><p><strong>Server</strong></p></th>
+<th><p><strong>Task</strong></p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><p>db2111-1</p>
+<p>db2111-2</p></td>
+<td><p>Add the instance user, db2inst1</p>
+<pre><code>yast users add username=db2inst1 uid=1002 password=passw0rd gid=1002 grouplist=db2iadm1,dasadm1 type=local</code></pre></td>
+</tr>
+<tr>
+<td><p>db2111-1</p>
+<p>db2111-2</p></td>
+<td><p>Define ulimits for instance user</p>
+<pre><code>cat &gt; /etc/security/limits.d/db2inst1.conf &lt;&lt; EOF
+db2inst1             soft   nofile           20000
+db2inst1             hard   nofile           20000
+EOF</code></pre></td>
+</tr>
+<tr>
+<td><p>db2111-1</p>
+<p>db2111-2</p></td>
+<td><p>Add the following ports to /etc/services</p>
+<pre><code>cat &gt;&gt; /etc/services &lt;&lt; EOT
+DB2_db2inst1    60000/tcp
+DB2_db2inst1_1  60001/tcp
+DB2_db2inst1_2  60002/tcp
+DB2_db2inst1_END        60003/tcp
+db2c_db2inst1   50001/tcp
+EOT</code></pre></td>
+</tr>
+<tr>
+<td><p>db2111-1</p>
+<p>db2111-2</p></td>
+<td><p>Create the instance</p>
+<pre><code>/opt/ibm/db2/V11.1/instance/db2icrt -p db2c_db2inst1 -s WSE -u db2fenc1 db2inst1</code></pre></td>
+</tr>
+<tr>
+<td><p>db2111-1</p>
+<p>db2111-2</p></td>
+<td><p>Configure DB2 Fault Monitor for instance</p>
+<pre><code>/opt/ibm/db2/V11.1/bin/db2fm -i db2inst1 -f on
+/opt/ibm/db2/V11.1/bin/db2fm -i db2inst1 -a on
+/opt/ibm/db2/V11.1/bin/db2fm -i db2inst1 -T 100/200
+/opt/ibm/db2/V11.1/bin/db2fm -i db2inst1 -U</code></pre></td>
+</tr>
+<tr>
+<td><p>db2111-1</p>
+<p>db2111-2</p></td>
+<td><p>Tell DB2 Fault Monitor to autostart instance</p>
+<pre><code>/opt/ibm/db2/V11.1/bin/db2iauto -on db2inst1</code></pre></td>
+</tr>
+</tbody>
+</table>
+<h3 id="start-and-configure-the-instance">Start, and configure the instance</h3>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th><p><strong>Server</strong></p></th>
+<th><p><strong>Task</strong></p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><p>db2111-1</p>
+<p>db2111-2</p></td>
+<td><p>Become the instance user</p>
+<pre><code>su - db2inst1</code></pre></td>
+</tr>
+<tr>
+<td><p>db2111-1</p>
+<p>db2111-2</p></td>
+<td><p>Configure administrative server to set the following</p>
+<ol>
+<li>Configure a DAS group</li>
+<li>Enable the internal schedular</li>
+<li>Configure a SMTP server for alerts</li>
+<li>Create a TOOLSDB database</li>
+<li>Configure administrative server to use TOOLSDB</li>
+</ol>
+<pre><code>db2 UPDATE ADMIN CFG USING DASADM_GROUP dasadm1
+db2 UPDATE ADMIN CFG USING SCHED_ENABLE ON
+db2 UPDATE ADMIN CFG USING SMTP_SERVER smtp
+db2 CREATE TOOLS CATALOG SYSTOOLS CREATE NEW DATABASE TOOLSDB
+db2 UPDATE ADMIN CFG USING TOOLSCAT_INST db2inst1 TOOLSCAT_DB TOOLSDB</code></pre>
+<p>Check that the administrative configuration is correct</p>
+<pre><code>db2 GET ADMIN CFG</code></pre></td>
+</tr>
+<tr>
+<td><p>db2111-1</p>
+<p>db2111-2</p></td>
+<td><p>Do some additional configuration to the DB2 instance</p>
+<pre><code>db2set DB2_EVALUNCOMMITTED=YES
+db2set DB2_INLIST_TO_NLJN=YES
+db2 UPDATE DBM CFG USING query_heap_sz 32768
+db2 UPDATE DBM CFG USING maxagents 500
+db2 UPDATE DBM CFG USING sheapthres 0</code></pre>
+<p>Check that the DBM configuration is correct</p>
+<pre><code>db2 GET DBM CFG</code></pre></td>
+</tr>
+<tr>
+<td><p>db2111-1</p>
+<p>db2111-2</p></td>
+<td><p>Restart instance</p>
+<pre><code>db2 FORCE APPLICATION ALL
+db2stop
+db2start</code></pre></td>
+</tr>
+<tr>
+<td><p>db2111-1</p>
+<p>db2111-2</p></td>
+<td><p>Log out as instance owner</p>
+<pre><code>logout</code></pre></td>
+</tr>
+</tbody>
+</table>
+<h2 id="create-high-availability-environment">Create high availability environment</h2>
+<h3 id="initial-os-configuration-and-pre-checks-on-both-nodes">Initial OS configuration, and pre-checks on both nodes</h3>
+<p>Make sure that the database servers, and their respective instances knows themselves, and their partner with the correct hostnames.</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th><p><strong>Server</strong></p></th>
+<th><p><strong>Task</strong></p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><p>db2111-1</p>
+<p>db2111-2</p></td>
+<td><p>Remove 172.0.0.2 reference from local hosts file</p>
+<pre><code>sed -i &#39;s/^127\.0\.0\.2/#127.0.0.2/g&#39; /etc/hosts</code></pre></td>
+</tr>
+<tr>
+<td><p>db2111-1</p>
+<p>db2111-2</p></td>
+<td><p>Add the respective partners hostnames to the local hosts file</p>
+<pre><code>if [ $HOSTNAME == db2111-1 ]; then echo -e &quot;172.16.226.27\tdb2111-2.example.com\tdb2111-2&quot; &gt;&gt; /etc/hosts; else echo -e &quot;172.16.226.26\tdb2111-1.example.com\tdb2111-1&quot; &gt;&gt; /etc/hosts; fi</code></pre></td>
+</tr>
+<tr>
+<td><p>db2111-1</p>
+<p>db2111-2</p></td>
+<td><p>Check that each instance knows itself as the correct host.</p>
+<pre><code>if ! grep &quot;0 $HOSTNAME&quot; ~db2inst1/sqllib/db2nodes.cfg &gt; /dev/null 2&gt;&amp;1; then echo &quot;0 $HOSTNAME 0&quot; &gt;&gt; ~db2inst1/sqllib/db2nodes.cfg; fi</code></pre></td>
+</tr>
+<tr>
+<td><p>db2111-1</p>
+<p>db2111-2</p></td>
+<td><p>Check that both nodes can reach each other</p>
+<pre><code>if [ $HOSTNAME == db2111-1 ]; then ping -c 4 db2111-2; else ping -c 4 db2111-1; fi</code></pre></td>
+</tr>
+<tr>
+<td><p>db2111-1</p>
+<p>db2111-2</p></td>
+<td><p>Add a db2inst_HADR port to service to both servers</p>
+<pre><code>echo &quot;DB2_db2inst1_hadrdb_hadr   55001/tcp&quot; &gt;&gt; /etc/services</code></pre></td>
+</tr>
+<tr>
+<td><p>db2111-1</p>
+<p>db2111-2</p></td>
+<td><p>Tell DB2 Fault Monitor not to autostart instance</p>
+<pre><code>/opt/ibm/db2/V11.1/bin/db2iauto -off db2inst1</code></pre></td>
+</tr>
+<tr>
+<td><p>db2111-1</p>
+<p>db2111-2</p></td>
+<td><p>Disable DB2 fault monitor</p>
+<pre><code>/opt/ibm/db2/V11.1/bin/db2fmcu -d -p /opt/ibm/db2/V11.1/bin/db2fmcd
+telinit q</code></pre></td>
+</tr>
+</tbody>
+</table>
+<h3 id="setup-db2-high-availability-disaster-recovery-hadr">Setup DB2 High Availability Disaster Recovery (HADR)</h3>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th><p><strong>Server</strong></p></th>
+<th><p><strong>Task</strong></p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><p>db2111-1</p></td>
+<td><p>Create shared storage root folder</p>
+<pre><code>rm -fr /net/main/srv/shared/db2/
+mkdir -p /net/main/srv/shared/db2/
+chgrp db2iadm1 /net/main/srv/shared/db2/
+chmod g+w /net/main/srv/shared/db2/</code></pre></td>
+</tr>
+<tr>
+<td><p>db2111-1</p></td>
+<td><p>Become the instance owner</p>
+<pre><code>su - db2inst1</code></pre></td>
+</tr>
+<tr>
+<td><p>db2111-1</p></td>
+<td><p>Create the HADRDB database</p>
+<pre><code>db2 CREATE DATABASE HADRDB</code></pre></td>
+</tr>
+<tr>
+<td><p>db2111-1</p></td>
+<td><p>Configure archive logging</p>
+<pre><code>mkdir -p /home/db2inst1/hadrdb/logarch
+mkdir -p /home/db2inst1/hadrdb/failarch
+
+db2 CONNECT TO HADRDB
+db2 UPDATE DATABASE CONFIGURATION USING logarchmeth1 &quot;DISK:/home/db2inst1/hadrdb/logarch&quot; failarchpath &quot;/home/db2inst1/hadrdb/failarch&quot; LOGINDEXBUILD ON
+db2 CONNECT RESET
+db2 DEACTIVATE DATABASE HADRDB</code></pre></td>
+</tr>
+<tr>
+<td><p>db2111-1</p></td>
+<td><p>Create a backup of the database</p>
+<pre><code>rm -f /net/files/srv/backup/db2/HADRDB.0.db2inst1.*
+db2 BACKUP DATABASE HADRDB TO /net/files/srv/backup/db2/ EXCLUDE LOGS WITHOUT PROMPTING</code></pre></td>
+</tr>
+<tr>
+<td><p>db2111-2</p></td>
+<td><p>Become the instance owner</p>
+<pre><code>su - db2inst1</code></pre></td>
+</tr>
+<tr>
+<td><p>db2111-2</p></td>
+<td><p>Restore database from backup</p>
+<pre><code>mkdir -p /home/db2inst1/hadrdb/logarch
+mkdir -p /home/db2inst1/hadrdb/failarch
+db2 RESTORE DATABASE HADRDB FROM &quot;/net/files/srv/backup/db2/&quot;</code></pre></td>
+</tr>
+<tr>
+<td><p>db2111-1</p>
+<p>db2111-2</p></td>
+<td><p>Common HADR configuration for HADRDB on both instances</p>
+<pre><code>db2 UPDATE DB CFG FOR HADRDB USING HADR_LOCAL_SVC DB2_db2inst1_hadrdb_hadr
+db2 UPDATE DB CFG FOR HADRDB USING HADR_PEER_WINDOW 300
+db2 UPDATE DB CFG FOR HADRDB USING HADR_REMOTE_INST DB2INST1
+db2 UPDATE DB CFG FOR HADRDB USING HADR_REMOTE_SVC DB2_db2inst1_hadrdb_hadr
+db2 UPDATE DB CFG FOR HADRDB USING HADR_SYNCMODE NEARSYNC
+db2 UPDATE DB CFG FOR HADRDB USING HADR_TIMEOUT 120</code></pre></td>
+</tr>
+<tr>
+<td><p>db2111-1</p></td>
+<td><p>Configure HADR for HADRDB on db2111-1 (the primary node)</p>
+<pre><code>db2 UPDATE DB CFG FOR HADRDB USING HADR_LOCAL_HOST db2111-1
+db2 UPDATE DB CFG FOR HADRDB USING HADR_REMOTE_HOST db2111-2</code></pre></td>
+</tr>
+<tr>
+<td><p>db2111-2</p></td>
+<td><p>Configure HADR for HADRDB on db2111-2 (the standby node)</p>
+<pre><code>db2 UPDATE DB CFG FOR HADRDB USING HADR_LOCAL_HOST db2111-2
+db2 UPDATE DB CFG FOR HADRDB USING HADR_REMOTE_HOST db2111-1</code></pre></td>
+</tr>
+<tr>
+<td><p>db2111-2</p></td>
+<td><p>First start the HADR manager on db2111-2 as standby</p>
+<pre><code>db2 DEACTIVATE DATABASE HADRDB
+db2 START HADR ON DATABASE HADRDB AS STANDBY</code></pre></td>
+</tr>
+<tr>
+<td><p>db2111-1</p></td>
+<td><p>Then start the HADR manager on db2111-1 as primary</p>
+<pre><code>db2 DEACTIVATE DATABASE HADRDB
+db2 START HADR ON DATABASE HADRDB AS PRIMARY</code></pre></td>
+</tr>
+<tr>
+<td><p>db2111-1</p>
+<p>db2111-2</p></td>
+<td><p>Check the HADR status for each node</p>
+<pre><code>db2 GET DB CFG FOR HADRDB | grep HADR</code></pre>
+<p>The role for HADRDB on db2111-1 should be PRIMARY, and on db2111-2 it should be STANDBY.</p></td>
+</tr>
+</tbody>
+</table>
+<h3 id="configure-automatic-client-rerouting">Configure automatic client rerouting</h3>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th><p><strong>Server</strong></p></th>
+<th><p><strong>Task</strong></p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><p>db2111-1</p></td>
+<td><p>Define db2111-2 as an alternate server on db2111-1</p>
+<pre><code>db2 UPDATE ALTERNATE SERVER FOR DATABASE HADRDB USING HOSTNAME db2111-2 PORT 50001</code></pre></td>
+</tr>
+<tr>
+<td><p>db2111-2</p></td>
+<td><p>Define db2111-1 as an alternate server on db2111-2</p>
+<pre><code>db2 UPDATE ALTERNATE SERVER FOR DATABASE HADRDB USING HOSTNAME db2111-1 PORT 50001</code></pre></td>
+</tr>
+<tr>
+<td><p>db2111-1</p></td>
+<td><p>Stop HADR on db2111-1</p>
+<pre><code>db2 STOP HADR ON DATABASE HADRDB
+db2stop</code></pre></td>
+</tr>
+<tr>
+<td><p>db2111-2</p></td>
+<td><p>Restart HADR on db2111-2</p>
+<pre><code>db2 DEACTIVATE DATABASE HADRDB
+db2 STOP HADR ON DATABASE HADRDB
+db2stop
+db2start
+db2 DEACTIVATE DATABASE HADRDB
+db2 START HADR ON DATABASE HADRDB AS STANDBY</code></pre></td>
+</tr>
+<tr>
+<td><p>db2111-1</p></td>
+<td><p>Start HADR on db2111-1</p>
+<pre><code>db2start
+db2 DEACTIVATE DATABASE HADRDB
+db2 START HADR ON DATABASE HADRDB AS PRIMARY</code></pre></td>
+</tr>
+</tbody>
+</table>
+<h3 id="test-failover">Test failover</h3>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th><p><strong>Server</strong></p></th>
+<th><p><strong>Task</strong></p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><p>db2111-1</p></td>
+<td><p>Check the status on both db2111-1, and db2111-2</p>
+<pre><code>db2pd -hadr -db HADRDB</code></pre></td>
+</tr>
+<tr>
+<td><p>db2111-1</p></td>
+<td><p>Kill HADR on db2111-1</p>
+<pre><code>db2_kill</code></pre></td>
+</tr>
+<tr>
+<td><p>db2111-2</p></td>
+<td><p>Force standby database on db2111-2 to assume primary role</p>
+<pre><code>db2 TAKEOVER HADR ON DB HADRDB BY FORCE</code></pre></td>
+</tr>
+<tr>
+<td><p>db2111-2</p></td>
+<td><p>Check the status of HADR on db2111-2</p>
+<pre><code>db2pd -hadr -db HADRDB</code></pre></td>
+</tr>
+<tr>
+<td><p>db2111-1</p></td>
+<td><p>Start the database on db2111-1 in the standby role</p>
+<pre><code>db2 DEACTIVATE DATABASE HADRDB
+db2 STOP HADR ON DATABASE HADRDB
+db2stop
+db2start
+db2 DEACTIVATE DATABASE HADRDB
+db2 START HADR ON DATABASE HADRDB AS STANDBY</code></pre></td>
+</tr>
+<tr>
+<td><p>db2111-1</p></td>
+<td><p>Check the status of HADR on db2111-1</p>
+<pre><code>db2pd -hadr -db HADRDB</code></pre>
+<p>Now test that you can switch the primary role back to db2111-1, and logout.</p></td>
+</tr>
+</tbody>
+</table>
+<h3 id="configure-websphere-application-server-to-support-client-rerouting">Configure WebSphere Application Server to support client rerouting</h3>
+<p>You can tell clients that a database exists in a HADR configuration, and which servers/ports exists on.</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th><p><strong>Server</strong></p></th>
+<th><p><strong>Task</strong></p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><p>WAS DMGR</p></td>
+<td><p>On WAS DMGR node use the following example script:</p>
+<pre><code>cat &lt;&lt; EOF | su - was -s /bin/sh -c &quot;tee /tmp/configureDataSourceClientReroute.py&quot;
+def modifyJ2eeResourceProperty(propertySet, name, value):
+  j2eeResourceProperty = AdminConfig.list(&#39;J2EEResourceProperty&#39;, propertySet)
+  if len(j2eeResourceProperty) &gt; 0:
+    j2eeResourceProperty = j2eeResourceProperty.splitlines()
+    for property in j2eeResourceProperty:
+      found = 0
+      n = AdminConfig.showAttribute(property, &#39;name&#39;)
+      if n == name:
+        result = AdminConfig.modify(property, [[&#39;value&#39;, value]])
+        found = 1
+        return
+    if found == 0:
+      result = AdminConfig.create(&#39;J2EEResourceProperty&#39;, propertySet, [[&#39;name&#39;, name], [&#39;type&#39;, &#39;java.lang.String&#39;], [&#39;description&#39;, &#39;&#39;], [&#39;value&#39;, value], [&#39;required&#39;, &#39;false&#39;]])
+
+def configureDataSourceClientReroute(dataSourceName, hosts, ports, retryInterval, retryCount):
+  print &#39;Configuring Client Rerouting for DataSource: &#39; + dataSourceName
+  dataSourceId = AdminConfig.getid(dataSourceName)
+  if len(dataSourceId) &lt; 1: return
+  propertySet = AdminConfig.showAttribute(dataSourceId, &#39;propertySet&#39;)
+  modifyJ2eeResourceProperty(propertySet, &#39;clientRerouteAlternateServerName&#39;, hosts)
+  modifyJ2eeResourceProperty(propertySet, &#39;clientRerouteAlternatePortNumber&#39;, ports)
+  modifyJ2eeResourceProperty(propertySet, &#39;retryIntervalForClientReroute&#39;, retryInterval)
+  modifyJ2eeResourceProperty(propertySet, &#39;maxRetriesForClientReroute&#39;, retryCount)
+
+configureDataSourceClientReroute(&#39;/ServerCluster/PortalCluster/JDBCProvider/dbJDBC_db2/DataSource/hadrdbDS/&#39;, &#39;db1-1.example.com,db2111-2.example.com&#39;, &#39;50001,50001&#39;, 30, 3 )
+
+print &#39;+++ saving configuration +++&#39;
+result = AdminConfig.save()
+EOF
+su - was -s /bin/sh -c &quot;/opt/IBM/WebSphere/AppServer/profiles/Dmgr01/bin/wsadmin.sh -conntype SOAP -lang jython -username wasadmin -password passw0rd -f /tmp/configureDataSourceClientReroute.py&quot;</code></pre></td>
+</tr>
+</tbody>
+</table>
+<h3 id="configure-the-tivoli-system-automation-tsa-cluster">Configure the Tivoli System Automation (TSA) cluster</h3>
+<p>HADR only handles log replication, to ensure that transactions performed on the primary node is also committed to the standby node. It does not include a virtual IP that can move between the two DB nodes, and relies on that the client through client reroute can figure out which node is the primary node. However if the primary node goes down, HADR will not automatically make the standby database the primary database - this requires the DBA to perform the TAKEOVER command, and consequently all DB2 clients experience ‘hiccups’ until they figure out that the primary is down, and that they have to switch to another the other DB2 node.</p>
+<p>TSA solves this. TSA is included in the DB2 WSE package, and is very easy to configure, because its highly integrated into DB2 using the command db2haicu.</p>
+<p><strong>NB: The problem with TSA is that you only associate one DB with one resource group, which means that each shared database needs its own IP address.</strong></p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th><p><strong>Server</strong></p></th>
+<th><p><strong>Task</strong></p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><p>db2111-1</p>
+<p>db2111-2</p></td>
+<td><p>Define the node participants on both nodes</p>
+<pre><code>preprpnode db2111-1 db2111-2</code></pre></td>
+</tr>
+<tr>
+<td><p>db2111-1</p>
+<p>db2111-2</p></td>
+<td><p>Become the instance owner</p>
+<pre><code>su - db2inst1</code></pre></td>
+</tr>
+<tr>
+<td><p>db2111-1</p>
+<p>db2111-2</p></td>
+<td><p>Create a cluster definition in XML for db2haicu (on both nodes)</p>
+<p>Syntax description for XML file, can be found here in the <a href="https://www.ibm.com/support/knowledgecenter/SSEPGG_10.5.0/com.ibm.db2.luw.admin.ha.doc/doc/r0053130.html">IBM Knowledge Center for DB2</a></p>
+<p>The quorum device is the IP address of the default gateway.</p>
+<pre><code>cat &gt; /tmp/db2cluster-db2inst1.xml &lt;&lt; EOF
+&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot;?&gt;
+&lt;DB2Cluster xmlns:xsi=&quot;http://www.w3.org/2001/XMLSchema-instance&quot; xsi:noNamespaceSchemaLocation=&quot;db2ha.xsd&quot; clusterManagerName=&quot;TSA&quot; version=&quot;1.0&quot;&gt;
+  &lt;ClusterDomain domainName=&quot;db2cluster-db2inst1&quot;&gt;
+    &lt;Quorum quorumDeviceProtocol=&quot;network&quot; quorumDeviceName=&quot;172.16.226.254&quot; /&gt;
+    &lt;PhysicalNetwork physicalNetworkName=&quot;db2_public_network_0&quot; physicalNetworkProtocol=&quot;ip&quot;&gt;
+      &lt;Interface interfaceName=&quot;eth0&quot; clusterNodeName=&quot;db2111-1&quot;&gt;
+        &lt;IPAddress baseAddress=&quot;172.16.226.26&quot; subnetMask=&quot;255.255.255.0&quot; networkName=&quot;db2_public_network_0&quot; /&gt;
+      &lt;/Interface&gt;
+      &lt;Interface interfaceName=&quot;eth0&quot; clusterNodeName=&quot;db2111-2&quot;&gt;
+        &lt;IPAddress baseAddress=&quot;172.16.226.27&quot; subnetMask=&quot;255.255.255.0&quot; networkName=&quot;db2_public_network_0&quot; /&gt;
+      &lt;/Interface&gt;
+    &lt;/PhysicalNetwork&gt;
+    &lt;ClusterNode clusterNodeName=&quot;db2111-1&quot; /&gt;
+    &lt;ClusterNode clusterNodeName=&quot;db2111-2&quot; /&gt;
+  &lt;/ClusterDomain&gt;
+  &lt;FailoverPolicy&gt;
+    &lt;HADRFailover /&gt;
+  &lt;/FailoverPolicy&gt;
+  &lt;DB2PartitionSet&gt;
+    &lt;DB2Partition dbpartitionnum=&quot;0&quot; instanceName=&quot;db2inst1&quot; /&gt;
+  &lt;/DB2PartitionSet&gt;
+  &lt;HADRDBSet&gt;
+    &lt;HADRDB databaseName=&quot;HADRDB&quot; localInstance=&quot;db2inst1&quot; remoteInstance=&quot;db2inst1&quot; localHost=&quot;db2111-1&quot; remoteHost=&quot;db2111-2&quot; /&gt;
+    &lt;VirtualIPAddress baseAddress=&quot;172.16.226.28&quot; subnetMask=&quot;255.255.255.0&quot; networkName=&quot;db2_public_network_0&quot; /&gt;
+  &lt;/HADRDBSet&gt;
+&lt;/DB2Cluster&gt;
+EOF</code></pre></td>
+</tr>
+<tr>
+<td><p>db2111-2</p></td>
+<td><p>Create the cluster (run first on standby, and then on primary)</p>
+<pre><code>db2haicu -f /tmp/db2cluster-db2inst1.xml</code></pre></td>
+</tr>
+<tr>
+<td><p>db2111-1</p></td>
+<td><p>Create the cluster (run first on standby, and then on primary)</p>
+<pre><code>db2haicu -f /tmp/db2cluster-db2inst1.xml</code></pre></td>
+</tr>
+<tr>
+<td><p>db2111-1</p>
+<p>db2111-2</p></td>
+<td><p>Define virtual IP as an alternate server on both databases</p>
+<pre><code>db2 UPDATE ALTERNATE SERVER FOR DATABASE HADRDB USING HOSTNAME 172.16.226.28 PORT 50001</code></pre></td>
+</tr>
+<tr>
+<td><p>db2111-1</p>
+<p>db2111-2</p></td>
+<td><p>Display the cluster status</p>
+<pre><code>lssam -V</code></pre></td>
+</tr>
+<tr>
+<td><p>db2111-1</p>
+<p>db2111-2</p></td>
+<td><p>List TSA domains</p>
+<pre><code>lsrpdomain</code></pre></td>
+</tr>
+<tr>
+<td><p>db2111-1</p>
+<p>db2111-2</p></td>
+<td><p>List TSA nodes</p>
+<pre><code>lsrpnode</code></pre></td>
+</tr>
+</tbody>
+</table>
+<h3 id="tsa-failover-test">TSA failover test</h3>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th><p>db2111-1</p>
+<p>db2111-2</p></th>
+<th><p>List your resource groups</p>
+<pre><code>lsrg</code></pre></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><p>db2111-1</p></td>
+<td><p>Stop primary node</p>
+<pre><code>shutdown</code></pre></td>
+</tr>
+<tr>
+<td><p>db2111-2</p></td>
+<td><p>Use lssam to see which node is active</p>
+<pre><code>lssam</code></pre></td>
+</tr>
+<tr>
+<td><p>db2111-2</p></td>
+<td><p>Take the RG on the primary node offline</p>
+<pre><code>chrg -o offline db2_db2inst1_db2111-1_0-rg</code></pre></td>
+</tr>
+<tr>
+<td><p>db2111-2</p></td>
+<td><p>Now list your resources groups again to check that the active node is now db2111-2</p>
+<pre><code>lsrg</code></pre></td>
+</tr>
+</tbody>
+</table>
+<h2 id="enable-db2-ssl-communication">Enable DB2 SSL communication</h2>
+<p>Two SSL personal certificates have been created prior.</p>
+<ol>
+<li>CN: db2111-1.example.com        SANs: DNS:db2111-1.example.com, DNS:db2111-1, DNS:db2.example.com</li>
+<li>CN: db2111-2.example.com        SANs: DNS:db2111-2.example.com, DNS:db2111-2, DNS:db2.example.com</li>
+</ol>
+<p>So these certificates will both support HADR client rerouting, as well as having a virtual IP with the DNS db2.example.com move between the two DB2 servers.</p>
+<h3 id="configure-ssl-configuration-on-server-instance">Configure SSL configuration on server instance</h3>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th><p><strong>Server</strong></p></th>
+<th><p><strong>Task</strong></p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><p>db2111-1</p>
+<p>db2111-2</p></td>
+<td><p>Define service for SSL listening port</p>
+<pre><code>echo &quot;db2c_db2inst1s  51001/tcp&quot; &gt;&gt; /etc/services</code></pre></td>
+</tr>
+<tr>
+<td><p>db2111-1</p>
+<p>db2111-2</p></td>
+<td><p>Become the instance owner</p>
+<pre><code>su - db2inst1</code></pre></td>
+</tr>
+<tr>
+<td><p>db2111-1</p>
+<p>db2111-2</p></td>
+<td><p>Create keystore directory</p>
+<pre><code>mkdir ~/sqllib/ssl</code></pre></td>
+</tr>
+<tr>
+<td><p>db2111-1</p>
+<p>db2111-2</p></td>
+<td><p>Create certificate management store (CMS) keystore using GSK with a stash file.</p>
+<pre><code>~/sqllib/gskit/bin/gsk8capicmd_64 \
+ -keydb \
+ -create \
+ -db ~/sqllib/ssl/${HOSTNAME}.example.com.kdb \
+ -pw passw0rd \
+ -type cms \
+ -stash</code></pre></td>
+</tr>
+<tr>
+<td><p>db2111-1</p>
+<p>db2111-2</p></td>
+<td><p>Import signer CA certificate (import all in CA chain)</p>
+<pre><code>~/sqllib/gskit/bin/gsk8capicmd_64 \
+ -cert \
+ -add \
+ -db ~/sqllib/ssl/${HOSTNAME}.example.com.kdb \
+ -pw passw0rd \
+ -type cms \
+ -label example-ca \
+ -file /net/main/srv/common-setup/ssl/cacert.pem \
+ -format ascii \
+ -trust enable</code></pre></td>
+</tr>
+<tr>
+<td><p>db2111-1</p>
+<p>db2111-2</p></td>
+<td><p>Import personal certificate from distributed PKCS#12 keystore</p>
+<pre><code>~/sqllib/gskit/bin/gsk8capicmd_64 \
+ -cert \
+ -import \
+ -db /net/main/srv/common-setup/ssl/${HOSTNAME}.example.com-cert.p12 \
+ -target ~/sqllib/ssl/${HOSTNAME}.example.com.kdb \
+ -pw passw0rd \
+ -target_pw passw0rd \
+ -type pkcs12 \
+ -label $HOSTNAME.example.com \
+ -target_type cms</code></pre></td>
+</tr>
+<tr>
+<td><p>db2111-1</p>
+<p>db2111-2</p></td>
+<td><p>Set personal certificate as default for keystore</p>
+<pre><code>~/sqllib/gskit/bin/gsk8capicmd_64 \
+ -cert \
+ -setdefault \
+ -db ~/sqllib/ssl/${HOSTNAME}.example.com.kdb \
+ -label $HOSTNAME.example.com \
+ -pw passw0rd \
+ -type cms</code></pre></td>
+</tr>
+<tr>
+<td><p>db2111-1</p>
+<p>db2111-2</p></td>
+<td><p>List certificates in CMS keystore</p>
+<pre><code>~/sqllib/gskit/bin/gsk8capicmd_64 \
+ -cert \
+ -list \
+ -db ~/sqllib/ssl/${HOSTNAME}.example.com.kdb \
+ -pw passw0rd</code></pre></td>
+</tr>
+<tr>
+<td><p>db2111-1</p>
+<p>db2111-2</p></td>
+<td><p>NB When the personal certificate expires, it's updated with this command</p>
+<pre><code>~/sqllib/gskit/bin/gsk8capicmd_64 \
+ -cert \
+ -receive \
+ -db ~/sqllib/ssl/${HOSTNAME}.example.com.kdb \
+ -file &quot;/net/main/srv/common-setup/ssl/$HOSTNAME.example.com-cert.pem&quot; \
+ -pw passw0rd \
+ -type kdb \
+ -format ascii \
+ -default_cert yes</code></pre></td>
+</tr>
+<tr>
+<td><p>db2111-1</p>
+<p>db2111-2</p></td>
+<td><p>Tell instance which keystore, label, listening port, and SSL version to use.</p>
+<pre><code>db2 UPDATE DBM CFG USING \
+ SSL_SVR_KEYDB /home/db2inst1/sqllib/ssl/${HOSTNAME}.example.com.kdb
+db2 UPDATE DBM CFG USING \
+ SSL_SVR_STASH /home/db2inst1/sqllib/ssl/${HOSTNAME}.example.com.sth
+db2 UPDATE DBM CFG USING SSL_SVR_LABEL $HOSTNAME.example.com
+db2 UPDATE DBM CFG USING SSL_SVCENAME db2c_db2inst1s
+db2 UPDATE DBM CFG USING SSL_VERSIONS TLSv12</code></pre></td>
+</tr>
+<tr>
+<td><p>db2111-1</p>
+<p>db2111-2</p></td>
+<td><p>Tell instance that it should both support unencrypted, and encrypted traffic</p>
+<pre><code>db2set DB2COMM=SSL,TCPIP</code></pre></td>
+</tr>
+<tr>
+<td><p>db2111-1</p>
+<p>db2111-2</p></td>
+<td><p>Restart DB2 instance</p>
+<pre><code>db2 FORCE APPLICATION ALL
+db2stop FORCE
+db2start</code></pre></td>
+</tr>
+<tr>
+<td><p>db2111-1</p>
+<p>db2111-2</p></td>
+<td><p>Check that the instance is now listening on both the unencrypted, and encrypted port.</p>
+<pre><code>lsof -i | grep db2c
+
+Which should show
+db2sysc 97521 db2inst1 8u IPv4 23183148 0t0 TCP *:db2c_db2inst1 (LISTEN)
+db2sysc 97521 db2inst1 9u IPv4 23183150 0t0 TCP *:db2c_db2inst1s (LISTEN)</code></pre></td>
+</tr>
+</tbody>
+</table>
+<h3 id="configure-websphere-application-server-to-support-encrypted-communication">Configure WebSphere Application Server to support encrypted communication</h3>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th><p><strong>Server</strong></p></th>
+<th><p><strong>Task</strong></p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><p>WAS DMGR</p></td>
+<td><p>On WAS DMGR node use the following example script</p>
+<pre><code>cat &lt;&lt; EOF | su - was -s /bin/sh -c &quot;tee /tmp/configureDataSourceSSL.py&quot;
+def modifyJ2eeResourceProperty(propertySet, name, value):
+  j2eeResourceProperty = AdminConfig.list(&#39;J2EEResourceProperty&#39;, propertySet)
+  if len(j2eeResourceProperty) &gt; 0:
+    j2eeResourceProperty = j2eeResourceProperty.splitlines()
+    for property in j2eeResourceProperty:
+      found = 0
+      n = AdminConfig.showAttribute(property, &#39;name&#39;)
+      if n == name:
+        result = AdminConfig.modify(property, [[&#39;value&#39;, value]])
+        found = 1
+        return
+    if found == 0:
+      result = AdminConfig.create(&#39;J2EEResourceProperty&#39;, propertySet, [[&#39;name&#39;, name], [&#39;type&#39;, &#39;java.lang.String&#39;], [&#39;description&#39;, &#39;&#39;], [&#39;value&#39;, value], [&#39;required&#39;, &#39;false&#39;]])
+
+def configureDataSourceSSL(dataSourceName, sslConnection, portNumber):
+  print &#39;Configuring Client Rerouting for DataSource: &#39; + dataSourceName
+  dataSourceId = AdminConfig.getid(dataSourceName)
+  if len(dataSourceId) &lt; 1: return
+  propertySet = AdminConfig.showAttribute(dataSourceId, &#39;propertySet&#39;)
+  modifyJ2eeResourceProperty(propertySet, &#39;sslConnection &#39;, sslConnection)
+  modifyJ2eeResourceProperty(propertySet, &#39;portNumber &#39;, portNumber)
+
+configureDataSourceSSL(&#39;/ServerCluster/PortalCluster/JDBCProvider/dbJDBC_db2/DataSource/hadrdbDS/&#39;, &#39;true&#39;, &#39;51001&#39; )
+
+print &#39;+++ saving configuration +++&#39;
+result = AdminConfig.save()
+EOF
+su - was -s /bin/sh -c &quot;/opt/IBM/WebSphere/AppServer/profiles/Dmgr01/bin/wsadmin.sh -conntype SOAP -lang jython -username wasadmin -password passw0rd -f /tmp/configureDataSourceSSL.py&quot;</code></pre></td>
+</tr>
+</tbody>
+</table>
+<h2 id="enable-db2-native-encryption-for-data-at-rest-encryption-dare">Enable DB2 Native Encryption for Data At Rest Encryption (DARE)</h2>
+<h3 id="initial-instance-configuration-and-create-a-new-encrypted-db">Initial instance configuration, and create a new encrypted DB</h3>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th><p><strong>Server</strong></p></th>
+<th><p><strong>Task</strong></p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><p>db2111-1</p></td>
+<td><p>Become the instance owner</p>
+<pre><code>su - db2inst1</code></pre></td>
+</tr>
+<tr>
+<td><p>db2111-1</p></td>
+<td><p>Create PKCS#12 keystore using GSK with a stash file.</p>
+<pre><code>~/sqllib/gskit/bin/gsk8capicmd_64 \
+ -keydb \
+ -create \
+ -db /home/db2inst1/sqllib/ssl/db2inst1.p12 \
+ -type pkcs12 \
+ -pw &quot;passw0rd&quot; \
+ -stash</code></pre></td>
+</tr>
+<tr>
+<td><p>db2111-1</p></td>
+<td><p>Update DB2 instance to use keystore</p>
+<pre><code>db2 UPDATE DBM CONFIG \
+ USING KEYSTORE_LOCATION /home/db2inst1/sqllib/ssl/db2inst1.p12 \
+ KEYSTORE_TYPE PKCS12</code></pre></td>
+</tr>
+<tr>
+<td><p>db2111-1</p></td>
+<td><p>Restart the instance</p>
+<pre><code>db2 FORCE APPLICATION ALL
+db2stop FORCE
+db2start</code></pre>
+<p>If you didn't create a stash file, then you would always have to start with the following command</p>
+<pre><code>db2start open keystore using &quot;passw0rd&quot;</code></pre></td>
+</tr>
+<tr>
+<td><p>db2111-1</p></td>
+<td><p>Create a new encrypted database</p>
+<pre><code>db2 CREATE DATABASE TESTDB1 ENCRYPT</code></pre></td>
+</tr>
+<tr>
+<td><p>db2111-1</p></td>
+<td><p>Check that DB2 have added a "personal certificate" for the new database in the keystore</p>
+<pre><code>~/sqllib/gskit/bin/gsk8capicmd_64 -cert -list -db /home/db2inst1/sqllib/ssl/db2inst1.p12 -stashed</code></pre></td>
+</tr>
+<tr>
+<td><p>db2111-1</p></td>
+<td><p>Check that the database is configured to use the same key</p>
+<pre><code>db2 CONNECT TO TESTDB1
+db2 &quot;SELECT MASTER_KEY_LABEL FROM TABLE(SYSPROC.ADMIN_GET_ENCRYPTION_INFO()) WHERE OBJECT_NAME=&#39;TESTDB1&#39; AND OBJECT_TYPE=&#39;DATABASE&#39;&quot;
+db2 CONNECT RESET</code></pre></td>
+</tr>
+</tbody>
+</table>
+<h3 id="encrypt-an-existing-database">Encrypt an existing database</h3>
+<p>This is done by making a backup of the existing database, dropping it, and restoring it as a encrypted database.</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th><p><strong>Server</strong></p></th>
+<th><p><strong>Task</strong></p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><pre><code>db2111-1</code></pre></td>
+<td><p>Create an unecrypted database</p>
+<pre><code>db2 CREATE DATABASE TESTDB2</code></pre></td>
+</tr>
+<tr>
+<td><pre><code>db2111-1</code></pre></td>
+<td><p>Stuff some data into it</p>
+<pre><code>cat &gt; ~/testdb2_testdata.sql &lt;&lt; EOF
+CREATE SCHEMA TESTSCHEMA;
+CREATE TABLE TESTSCHEMA.TESTTABLE
+ (ID    INTEGER      NOT NULL,
+  NAME  VARCHAR(24)  NOT NULL,
+  SCORE INTEGER      NOT NULL,
+  PRIMARY KEY (ID))
+ IN DATABASE TESTDB2;
+INSERT INTO TESTSCHEMA.TESTTABLE (ID, NAME, SCORE ) VALUES  ( 1, &#39;John Doe&#39;, 75 );
+INSERT INTO TESTSCHEMA.TESTTABLE (ID, NAME, SCORE ) VALUES  ( 2, &#39;Jane Doe&#39;, 99 );
+COMMIT;
+EOF
+db2 CONNECT TO TESTDB2
+db2 -tvf ~/testdb2_testdata.sql
+db2 &quot;SELECT * FROM TESTSCHEMA.TESTTABLE&quot;
+db2 CONNECT RESET</code></pre></td>
+</tr>
+<tr>
+<td><pre><code>db2111-1</code></pre></td>
+<td><p>Make a offline backup the unecrypted database</p>
+<pre><code>rm -f /net/files/srv/backup/db2/TESTDB2.0.db2inst1.*
+
+db2 CONNECT TO TESTDB2
+db2 QUIESCE DATABASE IMMEDIATE FORCE CONNECTIONS
+db2 CONNECT RESET
+
+db2 DEACTIVATE DATABASE TESTDB2
+db2 BACKUP DATABASE TESTDB2 TO &quot;/net/files/srv/backup/db2&quot; EXCLUDE LOGS WITHOUT PROMPTING
+
+db2 CONNECT TO TESTDB2
+db2 UNQUIESCE DATABASE
+db2 CONNECT RESET</code></pre></td>
+</tr>
+<tr>
+<td><pre><code>db2111-1</code></pre></td>
+<td><p>Check that backup is in good health</p>
+<pre><code>db2ckbkp $(ls -1 /net/files/srv/backup/db2/TESTDB2.0.db2inst1* | tail -1)</code></pre></td>
+</tr>
+<tr>
+<td><pre><code>db2111-1</code></pre></td>
+<td><p>Drop the old unencrypted database</p>
+<pre><code>db2 DROP DB TESTDB2</code></pre></td>
+</tr>
+<tr>
+<td><pre><code>db2111-1</code></pre></td>
+<td><p>Restore the database as encrypted</p>
+<pre><code>db2 RESTORE DATABASE TESTDB2 FROM &quot;/net/files/srv/backup/db2/&quot; ENCRYPT</code></pre></td>
+</tr>
+<tr>
+<td><pre><code>db2111-1</code></pre></td>
+<td><p>Check that the database is encrypted</p>
+<pre><code>db2 GET DB CFG FOR TESTDB2 | grep &quot;Encrypted database&quot;</code></pre></td>
+</tr>
+<tr>
+<td><pre><code>db2111-1</code></pre></td>
+<td><p>Check which certificate that the database is using</p>
+<pre><code>db2 CONNECT TO TESTDB2
+db2 &quot;select MASTER_KEY_LABEL from TABLE(SYSPROC.ADMIN_GET_ENCRYPTION_INFO()) where OBJECT_NAME=&#39;TESTDB2&#39; and OBJECT_TYPE=&#39;DATABASE&#39;&quot;
+db2 CONNECT RESET</code></pre></td>
+</tr>
+<tr>
+<td><pre><code>db2111-1</code></pre></td>
+<td><p>And check that the key have been created in the keystore</p>
+<pre><code>~/sqllib/gskit/bin/gsk8capicmd_64 -cert -list -db /home/db2inst1/sqllib/ssl/db2inst1.p12 -type pkcs12 -stashed</code></pre></td>
+</tr>
+<tr>
+<td><pre><code>db2111-1</code></pre></td>
+<td><p>And let's just check the data is intact</p>
+<pre><code>db2 CONNECT TO TESTDB2
+db2 &quot;SELECT * FROM TESTSCHEMA.TESTTABLE&quot;
+db2 CONNECT RESET</code></pre></td>
+</tr>
+</tbody>
+</table>
+<h3 id="encrypt-an-existing-hadr-database">Encrypt an existing HADR database</h3>
+<h4 id="lets-first-create-a-new-hadrdb">Lets first create a new HADRDB</h4>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th><p><strong>Server</strong></p></th>
+<th><p><strong>Task</strong></p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><p>db2111-1</p>
+<p>db2111-2</p></td>
+<td><p>Add a testdb3 HADR port to services</p>
+<pre><code>echo &quot;DB2_db2inst1_testdb3_hadr   55002/tcp&quot; &gt;&gt; /etc/services</code></pre></td>
+</tr>
+<tr>
+<td><p>db2111-1</p></td>
+<td><p>Become instance owner</p>
+<pre><code>su - db2inst1</code></pre></td>
+</tr>
+<tr>
+<td><p>db2111-1</p></td>
+<td><p>Create the DB</p>
+<pre><code>db2 CREATE DB TESTDB3</code></pre></td>
+</tr>
+<tr>
+<td><p>db2111-1</p></td>
+<td><p>And we'll just reuse the test data</p>
+<pre><code>cat &gt; ~/testdb3_testdata.sql &lt;&lt; EOF
+CREATE SCHEMA TESTSCHEMA;
+CREATE TABLE TESTSCHEMA.TESTTABLE
+ (ID    INTEGER      NOT NULL,
+  NAME  VARCHAR(24)  NOT NULL,
+  SCORE INTEGER      NOT NULL,
+  PRIMARY KEY (ID))
+ IN DATABASE TESTDB3;
+INSERT INTO TESTSCHEMA.TESTTABLE (ID, NAME, SCORE ) VALUES  ( 1, &#39;John Doe&#39;, 75 );
+INSERT INTO TESTSCHEMA.TESTTABLE (ID, NAME, SCORE ) VALUES  ( 2, &#39;Jane Doe&#39;, 99 );
+COMMIT;
+EOF
+db2 CONNECT TO TESTDB3
+db2 -tvf ~/testdb3_testdata.sql
+db2 &quot;SELECT * FROM TESTSCHEMA.TESTTABLE&quot;
+db2 CONNECT RESET</code></pre></td>
+</tr>
+<tr>
+<td><p>db2111-1</p></td>
+<td><p>Configure archive logging</p>
+<pre><code>mkdir -p /home/db2inst1/testdb3/logarch
+mkdir -p /home/db2inst1/testdb3/failarch
+
+db2 CONNECT TO TESTDB3
+db2 UPDATE DATABASE CONFIGURATION USING logarchmeth1 &quot;DISK:/home/db2inst1/testdb3/logarch&quot; failarchpath &quot;/home/db2inst1/testdb3/failarch&quot; LOGINDEXBUILD ON
+db2 CONNECT RESET</code></pre></td>
+</tr>
+<tr>
+<td><p>db2111-1</p></td>
+<td><p>Now backup the database on the shared file system</p>
+<pre><code>rm -f /net/files/srv/backup/db2/TESTDB3.0.db2inst1.*
+db2 DEACTIVATE DATABASE TESTDB3
+db2 BACKUP DATABASE TESTDB3 TO &quot;/net/files/srv/backup/db2&quot; EXCLUDE LOGS WITHOUT PROMPTING</code></pre>
+<p>Leave the database deactivated</p></td>
+</tr>
+<tr>
+<td><p>db2111-1</p></td>
+<td><p>Check DB health</p>
+<pre><code>db2ckbkp $(ls -1 /net/files/srv/backup/db2/TESTDB3.0.db2inst1* | tail -1)</code></pre></td>
+</tr>
+<tr>
+<td><p>db2111-2</p></td>
+<td><p>Become the instance owner</p>
+<pre><code>su - db2inst1</code></pre></td>
+</tr>
+<tr>
+<td><p>db2111-2</p></td>
+<td><p>Restore database from backup</p>
+<pre><code>mkdir -p /home/db2inst1/testdb3/logarch
+mkdir -p /home/db2inst1/testdb3/failarch
+
+db2 RESTORE DATABASE TESTDB3 FROM &quot;/net/files/srv/backup/db2/&quot;</code></pre></td>
+</tr>
+<tr>
+<td><p>db2111-1</p>
+<p>db2111-2</p></td>
+<td><p>Common HADR configuration for TESTDB3 on both instances</p>
+<pre><code>db2 UPDATE DB CFG FOR TESTDB3 USING HADR_LOCAL_SVC DB2_db2inst1_testdb3_hadr
+db2 UPDATE DB CFG FOR TESTDB3 USING HADR_PEER_WINDOW 300
+db2 UPDATE DB CFG FOR TESTDB3 USING HADR_REMOTE_INST DB2INST1
+db2 UPDATE DB CFG FOR TESTDB3 USING HADR_REMOTE_SVC DB2_db2inst1_testdb3_hadr
+db2 UPDATE DB CFG FOR TESTDB3 USING HADR_SYNCMODE NEARSYNC
+db2 UPDATE DB CFG FOR TESTDB3 USING HADR_TIMEOUT 120</code></pre></td>
+</tr>
+<tr>
+<td><p>db2111-1</p></td>
+<td><p>Configure HADR for TESTDB3 on db2111-1 (the primary node)</p>
+<pre><code>db2 UPDATE DB CFG FOR TESTDB3 USING HADR_LOCAL_HOST db2111-1
+db2 UPDATE DB CFG FOR TESTDB3 USING HADR_REMOTE_HOST db2111-2</code></pre></td>
+</tr>
+<tr>
+<td><p>db2111-2</p></td>
+<td><p>Configure HADR for TESTDB3 on db2111-2 (the standby node)</p>
+<pre><code>db2 UPDATE DB CFG FOR TESTDB3 USING HADR_LOCAL_HOST db2111-2
+db2 UPDATE DB CFG FOR TESTDB3 USING HADR_REMOTE_HOST db2111-1</code></pre></td>
+</tr>
+<tr>
+<td><p>db2111-2</p></td>
+<td><p>First start the HADR manager on db2111-2 as standby</p>
+<pre><code>db2 DEACTIVATE DATABASE TESTDB3
+db2 START HADR ON DATABASE TESTDB3 AS STANDBY</code></pre></td>
+</tr>
+<tr>
+<td><p>db2111-1</p></td>
+<td><p>Then start the HADR manager on db2111-1 as primary</p>
+<pre><code>db2 DEACTIVATE DATABASE TESTDB3
+db2 START HADR ON DATABASE TESTDB3 AS PRIMARY</code></pre></td>
+</tr>
+<tr>
+<td><p>db2111-1</p>
+<p>db2111-2</p></td>
+<td><p>Check the HADR status for each node</p>
+<pre><code>db2pd -db testdb3 -hadr</code></pre>
+<p>Verify that HADR is in Peer state, and that the HADR role for TESTDB3 on db2111-1 should be PRIMARY, and on db2111-2 it should be STANDBY.</p></td>
+</tr>
+<tr>
+<td><p>db2111-1</p></td>
+<td><p>Define db2111-2 as an alternate server on db2111-1</p>
+<pre><code>db2 UPDATE ALTERNATE SERVER FOR DATABASE TESTDB3 USING HOSTNAME db2111-2 PORT 50001</code></pre></td>
+</tr>
+<tr>
+<td><p>db2111-2</p></td>
+<td><p>Define db2111-1 as an alternate server on db2111-2</p>
+<pre><code>db2 UPDATE ALTERNATE SERVER FOR DATABASE TESTDB3 USING HOSTNAME db2111-1 PORT 50001</code></pre></td>
+</tr>
+<tr>
+<td><p>db2111-1</p></td>
+<td><p>Stop HADR on db2111-1</p>
+<pre><code>db2 STOP HADR ON DATABASE TESTDB3
+db2stop</code></pre></td>
+</tr>
+<tr>
+<td><p>db2111-2</p></td>
+<td><p>Restart HADR on db2111-2</p>
+<pre><code>db2 DEACTIVATE DATABASE TESTDB3
+db2 STOP HADR ON DATABASE TESTDB3
+db2stop
+db2start
+db2 DEACTIVATE DATABASE TESTDB3
+db2 START HADR ON DATABASE TESTDB3 AS STANDBY</code></pre></td>
+</tr>
+<tr>
+<td><p>db2111-1</p></td>
+<td><p>Start HADR on db2111-1</p>
+<pre><code>db2start
+db2 DEACTIVATE DATABASE TESTDB3
+db2 START HADR ON DATABASE TESTDB3 AS PRIMARY</code></pre></td>
+</tr>
+</tbody>
+</table>
+<h4 id="great-now-lets-encrypt-the-database">Great! Now lets encrypt the database</h4>
+<p>I won't go through how to configure the instance to support encryption. Please refer to the top chapter for how to.</p>
+<p><strong>NB: Also don't let any applications use the database while this is done!</strong></p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th><p><strong>Server</strong></p></th>
+<th><p><strong>Task</strong></p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><p>db2111-1</p>
+<p>db2111-2</p></td>
+<td><p>Disable directory caching</p>
+<pre><code>db2 UPDATE DBM CONFIG USING DIR_CACHE NO</code></pre></td>
+</tr>
+<tr>
+<td><p>db2111-1</p></td>
+<td><p>Stop HADR on db2111-1</p>
+<pre><code>db2 STOP HADR ON DATABASE TESTDB3
+db2 FORCE APPLICATION ALL
+db2stop force
+db2start</code></pre></td>
+</tr>
+<tr>
+<td><p>db2111-2</p></td>
+<td><p>Stop HADR on db2111-2</p>
+<pre><code>db2 DEACTIVATE DATABASE TESTDB3
+db2 STOP HADR ON DATABASE TESTDB3
+db2 FORCE APPLICATION ALL
+db2stop force
+db2start</code></pre></td>
+</tr>
+<tr>
+<td><p>db2111-1</p></td>
+<td><p>Make a offline backup the unecrypted database</p>
+<pre><code>rm -f /net/files/srv/backup/db2/TESTDB3.0.db2inst1.*
+
+db2 CONNECT TO TESTDB3
+db2 QUIESCE DATABASE IMMEDIATE FORCE CONNECTIONS
+db2 CONNECT RESET
+
+db2 DEACTIVATE DATABASE TESTDB3
+db2 BACKUP DATABASE TESTDB3 TO &quot;/net/files/srv/backup/db2&quot; EXCLUDE LOGS WITHOUT PROMPTING
+
+db2 CONNECT TO TESTDB3
+db2 UNQUIESCE DATABASE
+db2 CONNECT RESET</code></pre></td>
+</tr>
+<tr>
+<td><p>db2111-1</p></td>
+<td><p>Check that backup is in good health</p>
+<pre><code>db2ckbkp $(ls -1 /net/files/srv/backup/db2/TESTDB3.0.db2inst1* | tail -1)</code></pre></td>
+</tr>
+<tr>
+<td><p>db2111-1</p></td>
+<td><p>Drop the old unencrypted database</p>
+<pre><code>db2 DEACTIVATE DB TESTDB3 
+db2 DROP DB TESTDB3
+rm -fr /home/db2inst1/testdb3/logarch
+rm -fr /home/db2inst1/testdb3/failarch</code></pre></td>
+</tr>
+<tr>
+<td><p>db2111-1</p></td>
+<td><p>Restore the database as encrypted</p>
+<pre><code>mkdir -p /home/db2inst1/testdb3/logarch
+mkdir -p /home/db2inst1/testdb3/failarch
+
+db2 RESTORE DATABASE TESTDB3 FROM &quot;/net/files/srv/backup/db2/&quot; ENCRYPT</code></pre>
+<p>And roll forward logs (althought there shouldn't be any logs to roll forward, you still have to)</p>
+<pre><code>db2 ROLLFORWARD DB TESTDB3 TO END OF LOGS AND COMPLETE </code></pre></td>
+</tr>
+<tr>
+<td><p>db2111-1</p></td>
+<td><p>Check that the database is encrypted</p>
+<pre><code>db2 GET DB CFG FOR TESTDB3 | grep &quot;Encrypted database&quot;</code></pre>
+<p>Check which certificate that the database is using</p>
+<pre><code>db2 CONNECT TO TESTDB3
+db2 &quot;select MASTER_KEY_LABEL from TABLE(SYSPROC.ADMIN_GET_ENCRYPTION_INFO()) where OBJECT_NAME=&#39;TESTDB3&#39; and OBJECT_TYPE=&#39;DATABASE&#39;&quot;
+db2 CONNECT RESET</code></pre>
+<p>And check that the key have been created in the keystore</p>
+<pre><code>~/sqllib/gskit/bin/gsk8capicmd_64 -cert -list -db /home/db2inst1/sqllib/ssl/db2inst1.p12 -type pkcs12 -stashed</code></pre></td>
+</tr>
+<tr>
+<td><p>db2111-1</p></td>
+<td><p>Check that the database is a STANDARD HADR role</p>
+<pre><code>db2 GET DB CFG FOR TESTDB3 | grep HADR</code></pre></td>
+</tr>
+<tr>
+<td><p>db2111-1</p></td>
+<td><p>Now we need to get the personal certificate key label into a file for reuse</p>
+<pre><code>db2 CONNECT TO TESTDB3
+db2 &quot;SELECT MASTER_KEY_LABEL FROM TABLE(SYSPROC.ADMIN_GET_ENCRYPTION_INFO()) WHERE OBJECT_NAME=&#39;TESTDB3&#39; AND OBJECT_TYPE=&#39;DATABASE&#39;&quot; | grep TESTDB3 | sed &#39;s/\s.*$//&#39; &gt; /net/files/srv/backup/db2/TESTDB3.keylabel
+db2 CONNECT RESET</code></pre>
+<p>Export personal certificate into a keystore on the shared filesystem</p>
+<pre><code>~/sqllib/gskit/bin/gsk8capicmd_64 -cert -export -db /home/db2inst1/sqllib/ssl/db2inst1.p12 -stashed -label $(cat /net/files/srv/backup/db2/TESTDB3.keylabel) -target /net/files/srv/backup/db2/TESTDB3.p12 -target_type pkcs12 -target_pw &quot;passw0rd&quot;</code></pre>
+<p>Check that the personal certificate was imported into the keystore on the shared file system</p>
+<pre><code>~/sqllib/gskit/bin/gsk8capicmd_64 -cert -list -db /net/files/srv/backup/db2/TESTDB3.p12 -type pkcs12 -pw passw0rd</code></pre></td>
+</tr>
+<tr>
+<td><p>db2111-1</p></td>
+<td><p>And now we make a backup of the encrypted database</p>
+<pre><code>rm -f /net/files/srv/backup/db2/TESTDB3.0.db2inst1.*
+
+db2 CONNECT TO TESTDB3
+db2 QUIESCE DATABASE IMMEDIATE FORCE CONNECTIONS
+db2 CONNECT RESET
+
+db2 DEACTIVATE DATABASE TESTDB3
+db2 BACKUP DATABASE TESTDB3 ONLINE TO &quot;/net/files/srv/backup/db2&quot; INCLUDE LOGS WITHOUT PROMPTING
+
+db2 CONNECT TO TESTDB3
+db2 UNQUIESCE DATABASE
+db2 CONNECT RESET</code></pre></td>
+</tr>
+<tr>
+<td><p>db2111-2</p></td>
+<td><p>Import the TESTDB3 personal certificate into an existing keystore on db2111-2</p>
+<pre><code>~/sqllib/gskit/bin/gsk8capicmd_64 -cert -import -db /net/files/srv/backup/db2/TESTDB3.p12 -pw passw0rd -label $(cat /net/files/srv/backup/db2/TESTDB3.keylabel) -target /home/db2inst1/sqllib/ssl/db2inst1.p12 -target_type pkcs12 -target_stashed</code></pre>
+<p>And check that the key have been imported in the keystore</p>
+<pre><code>~/sqllib/gskit/bin/gsk8capicmd_64 -cert -list -db /home/db2inst1/sqllib/ssl/db2inst1.p12 -type pkcs12 -stashed</code></pre></td>
+</tr>
+<tr>
+<td><p>db2111-2</p></td>
+<td><pre><code>db2 DEACTIVATE DB TESTDB3
+db2 DROP DB TESTDB3
+rm -fr /home/db2inst1/testdb3/logarch
+rm -fr /home/db2inst1/testdb3/failarch</code></pre></td>
+</tr>
+<tr>
+<td><p>db2111-2</p></td>
+<td><p>Check that the backup uses the correct certificate</p>
+<pre><code>db2 &quot;RESTORE DATABASE TESTDB3 FROM &quot;/net/files/srv/backup/db2/&quot; ENCROPTS &#39;SHOW MASTER KEY DETAILS&#39; ENCRYPT&quot;
+cat ~/sqllib/db2dump/TESTDB3.0.db2inst1.DBPART000.*.masterKeyDetails | grep Label</code></pre></td>
+</tr>
+<tr>
+<td><p>db2111-2</p></td>
+<td><p>Restore the database</p>
+<pre><code>mkdir -p /home/db2inst1/testdb3/logarch
+mkdir -p /home/db2inst1/testdb3/failarch
+db2 RESTORE DATABASE TESTDB3 FROM &quot;/net/files/srv/backup/db2/&quot; ENCRYPT MASTER KEY LABEL $(cat /net/files/srv/backup/db2/TESTDB3.keylabel)</code></pre>
+<p>And roll forward logs (althought there shouldn't be any logs to roll forward, you still have to)</p>
+<pre><code>db2 ROLLFORWARD DB TESTDB3 TO END OF LOGS AND COMPLETE</code></pre></td>
+</tr>
+<tr>
+<td><p>db2111-2</p></td>
+<td><p>Check that the database is encrypted</p>
+<pre><code>db2 GET DB CFG FOR TESTDB3 | grep &quot;Encrypted database&quot;</code></pre></td>
+</tr>
+<tr>
+<td><p>db2111-2</p></td>
+<td><p>Common HADR configuration for TESTDB3 on both instances</p>
+<pre><code>db2 UPDATE DB CFG FOR TESTDB3 USING HADR_LOCAL_SVC DB2_db2inst1_testdb3_hadr
+db2 UPDATE DB CFG FOR TESTDB3 USING HADR_PEER_WINDOW 300
+db2 UPDATE DB CFG FOR TESTDB3 USING HADR_REMOTE_INST DB2INST1
+db2 UPDATE DB CFG FOR TESTDB3 USING HADR_REMOTE_SVC DB2_db2inst1_testdb3_hadr
+db2 UPDATE DB CFG FOR TESTDB3 USING HADR_SYNCMODE NEARSYNC
+db2 UPDATE DB CFG FOR TESTDB3 USING HADR_TIMEOUT 120</code></pre></td>
+</tr>
+<tr>
+<td><p>db2111-1</p></td>
+<td><p>Configure HADR for TESTDB3 on db2111-1 (the primary node)</p>
+<pre><code>db2 UPDATE DB CFG FOR TESTDB3 USING HADR_LOCAL_HOST db2111-1
+db2 UPDATE DB CFG FOR TESTDB3 USING HADR_REMOTE_HOST db2111-2</code></pre></td>
+</tr>
+<tr>
+<td><p>db2111-2</p></td>
+<td><p>Configure HADR for TESTDB3 on db2111-2 (the standby node)</p>
+<pre><code>db2 UPDATE DB CFG FOR TESTDB3 USING HADR_LOCAL_HOST db2111-2db2 UPDATE DB CFG FOR TESTDB3 USING HADR_REMOTE_HOST db2111-1</code></pre></td>
+</tr>
+<tr>
+<td><p>db2111-2</p></td>
+<td><p>First start the HADR manager on db2111-2 as standby</p>
+<pre><code>db2 DEACTIVATE DATABASE TESTDB3
+db2 START HADR ON DATABASE TESTDB3 AS STANDBY</code></pre></td>
+</tr>
+<tr>
+<td><p>db2111-1</p></td>
+<td><p>Then start the HADR manager on db2111-1 as primary</p>
+<pre><code>db2 DEACTIVATE DATABASE TESTDB3
+db2 START HADR ON DATABASE TESTDB3 AS PRIMARY</code></pre></td>
+</tr>
+<tr>
+<td><p>db2111-1</p>
+<p>db2111-2</p></td>
+<td><p>Check the HADR status for each node</p>
+<pre><code>db2pd -db testdb3 -hadr</code></pre>
+<p>Verify that HADR is in Peer state, and that the HADR role for TESTDB3 on db2111-1 should be PRIMARY, and on db2111-2 it should be STANDBY.</p></td>
+</tr>
+<tr>
+<td><p>db2111-1</p></td>
+<td><p>Define db2111-2 as an alternate server on db2111-1</p>
+<pre><code>db2 UPDATE ALTERNATE SERVER FOR DATABASE TESTDB3 USING HOSTNAME db2111-2 PORT 50001</code></pre></td>
+</tr>
+<tr>
+<td><p>db2111-2</p></td>
+<td><p>Define db2111-1 as an alternate server on db2111-2</p>
+<pre><code>db2 UPDATE ALTERNATE SERVER FOR DATABASE TESTDB3 USING HOSTNAME db2111-1 PORT 50001</code></pre></td>
+</tr>
+<tr>
+<td><p>db2111-1</p></td>
+<td><p>Stop HADR on db2111-1</p>
+<pre><code>db2 STOP HADR ON DATABASE TESTDB3
+db2stop</code></pre></td>
+</tr>
+<tr>
+<td><p>db2111-2</p></td>
+<td><p>Restart HADR on db2111-2</p>
+<pre><code>db2 DEACTIVATE DATABASE TESTDB3
+db2 STOP HADR ON DATABASE TESTDB3
+db2stop
+db2start
+db2 DEACTIVATE DATABASE TESTDB3
+db2 START HADR ON DATABASE TESTDB3 AS STANDBY</code></pre></td>
+</tr>
+<tr>
+<td><p>db2111-1</p></td>
+<td><p>Start HADR on db2111-1</p>
+<pre><code>db2start
+db2 DEACTIVATE DATABASE TESTDB3
+db2 START HADR ON DATABASE TESTDB3 AS PRIMARY</code></pre></td>
+</tr>
+</tbody>
+</table>
+<h2 id="some-helpful-commands">Some helpful commands</h2>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th><p><strong>Server</strong></p></th>
+<th><p><strong>Task</strong></p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><p>db2111-1</p>
+<p>db2111-2</p></td>
+<td><p>Check status if TSA cluster</p>
+<pre><code>lssam -V</code></pre></td>
+</tr>
+<tr>
+<td><p>db2111-1</p>
+<p>db2111-2</p></td>
+<td><p>Returns the status of the fault monitor daemon</p>
+<pre><code>/opt/ibm/db2/V11.1/bin/db2fm -i db2inst1 -S</code></pre></td>
+</tr>
+<tr>
+<td><p>db2111-1</p>
+<p>db2111-2</p></td>
+<td><p>Check that the administrative configuration</p>
+<pre><code>db2 GET ADMIN CFG</code></pre></td>
+</tr>
+<tr>
+<td><p>db2111-1</p>
+<p>db2111-2</p></td>
+<td><p>Check that the instance configuration</p>
+<pre><code>db2 GET DBM CFG</code></pre></td>
+</tr>
+<tr>
+<td><p>db2111-1</p>
+<p>db2111-2</p></td>
+<td><p>Check that the HADRDB configuration</p>
+<pre><code>db2 GET DB CFG FOR HADRDB</code></pre></td>
+</tr>
+<tr>
+<td><p>db2111-1</p>
+<p>db2111-2</p></td>
+<td><p>Check that the HADRDB HADR status</p>
+<pre><code>db2pd -hadr -db HADRDB</code></pre></td>
+</tr>
+</tbody>
+</table>
+<h2 id="some-helpful-scripts">Some helpful scripts</h2>
+<p>This is a small collection of my own maintenance scripts</p>
+<h3 id="scripts-for-daily-maintenance">Scripts for daily maintenance</h3>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th><p>Server</p></th>
+<th><p>Task</p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><p>db2111-1</p>
+<p>db2111-2</p></td>
+<td><p>Offline backup of all databases in instance</p>
+<pre><code>cat &gt; /usr/local/bin/db2_offline_backup_all.sh &lt;&lt; EOF
+#!/bin/sh
+BACKUP_DIR=/net/files/srv/backup/db2
+
+if [ ! -d \$BACKUP_DIR/\$HOST/\$DB2INSTANCE ]; then
+  mkdir -p \$BACKUP_DIR/\$HOST/\$DB2INSTANCE || exit 1
+fi
+
+for db in \`db2 LIST DATABASE DIRECTORY | grep &quot;Database name&quot; | awk &#39;{print \$4}&#39;\`; do
+  TIMESTAMP=\$(date +%Y%m%d%H%M%S)
+  echo &quot;********** starting offline backup of \$db at \$TIMESTAMP**********&quot;
+  db2 CONNECT TO \$db
+  db2 QUIESCE DATABASE IMMEDIATE FORCE CONNECTIONS
+  db2 CONNECT RESET
+  db2 DEACTIVATE DATABASE \$db
+  db2 BACKUP DATABASE \$db TO &quot;\$BACKUP_DIR/\$HOST/\$DB2INSTANCE&quot; EXCLUDE LOGS WITHOUT PROMPTING
+  db2 CONNECT TO \$db
+  db2 UNQUIESCE DATABASE
+  db2 CONNECT RESET
+  echo &quot;********** check backup of \$db **********&quot;
+  db2ckbkp \$(ls -1 \$BACKUP_DIR/\$HOST/\$DB2INSTANCE/\${db}* | tail -1) || exit 1
+  echo &quot;********** prune history before \$TIMESTAMP **********&quot;
+  db2 CONNECT TO \$db
+  db2 PRUNE HISTORY \$TIMESTAMP AND DELETE
+  db2 CONNECT RESET
+done
+EOF
+chgrp db2iadm1 /usr/local/bin/db2_offline_backup_all.sh
+chmod 0750 /usr/local/bin/db2_offline_backup_all.sh</code></pre></td>
+</tr>
+<tr>
+<td><p>db2111-1</p>
+<p>db2111-2</p></td>
+<td><p>Online backup of all databases in instance</p>
+<pre><code>cat &gt; /usr/local/bin/db2_online_backup_all.sh &lt;&lt; EOF
+#!/bin/sh
+BACKUP_DIR=/net/files/srv/backup/db2
+
+if [ ! -d \$BACKUP_DIR/\$HOST/\$DB2INSTANCE ]; then
+  mkdir -p \$BACKUP_DIR/\$HOST/\$DB2INSTANCE || exit 1
+fi
+
+for db in \`db2 LIST DATABASE DIRECTORY | grep &quot;Database name&quot; | awk &#39;{print \$4}&#39;\`; do
+  TIMESTAMP=\$(date +%Y%m%d%H%M%S)
+  echo &quot;********** starting online backup of \$db at \$TIMESTAMP**********&quot;
+  db2 BACKUP DATABASE \$db ONLINE TO &quot;\$BACKUP_DIR/\$HOST/\$DB2INSTANCE&quot; INCLUDE LOGS WITHOUT PROMPTING
+  echo &quot;********** check backup of \$db **********&quot;
+  db2ckbkp \$(ls -1 \$BACKUP_DIR/\$HOST/\$DB2INSTANCE/\${db}* | tail -1) || exit 1
+  echo &quot;********** prune history before \$TIMESTAMP **********&quot;
+  db2 CONNECT TO \$db
+  db2 PRUNE HISTORY \$TIMESTAMP AND DELETE
+  db2 CONNECT RESET
+done
+EOF
+chgrp db2iadm1 /usr/local/bin/db2_online_backup_all.sh
+chmod 0750 /usr/local/bin/db2_online_backup_all.sh</code></pre></td>
+</tr>
+<tr>
+<td><p>db2111-1</p>
+<p>db2111-2</p></td>
+<td><p>Reorg all databases in instance</p>
+<pre><code>cat &gt; /usr/local/bin/db2_reorg_all.sh &lt;&lt; EOF
+#!/bin/sh
+for db in \`db2 LIST DATABASE DIRECTORY | grep &quot;Database name&quot; | awk &#39;{print \$4}&#39;\`; do
+    echo &quot;********** checking \$db **********&quot;
+    db2 CONNECT TO \$db
+    db2 REORGCHK UPDATE STATISTICS ON TABLE ALL  | grep -B1 \* | grep &#39;Table:&#39; | awk &#39;{print \$2}&#39; &gt; /tmp/tables
+    for table in \`cat /tmp/tables\`; do
+        echo &quot;********** running reorg on \$table **********&quot;
+        db2 REORG TABLE \$table ALLOW NO ACCESS
+        db2 REORG INDEXES ALL FOR TABLE \$table ALLOW NO ACCESS
+        db2 RUNSTATS ON TABLE \$table AND INDEXES ALL
+    done
+    db2 TERMINATE
+    rm /tmp/tables
+done
+EOF
+chgrp db2iadm1 /usr/local/bin/db2_reorg_all.sh
+chmod 0750 /usr/local/bin/db2_reorg_all.sh</code></pre></td>
+</tr>
+</tbody>
+</table>
+<h3 id="scripts-for-fixpack-post-installation-steps">Scripts for fixpack post installation steps</h3>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th><p><strong>Server</strong></p></th>
+<th><p><strong>Task</strong></p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><p>db2111-1</p>
+<p>db2111-2</p></td>
+<td><p>Update all databases in instance</p>
+<pre><code>cat &gt; /usr/local/bin/db2_update_all.sh &lt;&lt; EOF
+#!/bin/sh
+for db in \`db2 LIST DATABASE DIRECTORY | grep &quot;Database name&quot; | awk &#39;{print \$4}&#39;\`; do
+    echo &quot;********** updating \$db **********&quot;
+    db2updv10 -d \$db
+done
+EOF
+chgrp db2iadm1 /usr/local/bin/db2_update_all.sh
+chmod 0750 /usr/local/bin/db2_update_all.sh</code></pre></td>
+</tr>
+<tr>
+<td><p>db2111-1</p>
+<p>db2111-2</p></td>
+<td><p>Rebind all databases</p>
+<pre><code>cat &gt; /usr/local/bin/db2_rebind_all.sh &lt;&lt; EOF
+#!/bin/sh
+for db in \`db2 LIST DATABASE DIRECTORY | grep &quot;Database name&quot; | awk &#39;{print \$4}&#39;\`; do
+    echo &quot;********** rebinding \$db **********&quot;
+    db2 CONNECT TO \$db
+    db2 BIND \$HOME/sqllib/bnd/db2schema.bnd BLOCKING ALL GRANT PUBLIC SQLERROR CONTINUE
+    db2 BIND \$HOME/sqllib/bnd/@db2ubind.lst BLOCKING ALL GRANT PUBLIC ACTION ADD
+    db2 BIND \$HOME/sqllib/bnd/@db2cli.lst BLOCKING ALL GRANT PUBLIC ACTION ADD
+    db2 TERMINATE
+    db2rbind \$db -l \${db}.rbind_out all
+done
+EOF
+chgrp db2iadm1 /usr/local/bin/db2_rebind_all.sh
+chmod 0750 /usr/local/bin/db2_rebind_all.sh</code></pre></td>
+</tr>
+</tbody>
+</table>
+<h3 id="create-sysv-start-up-scripts">Create SysV start-up scripts</h3>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th><p><strong>Server</strong></p></th>
+<th><p><strong>Task</strong></p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><p>db2111-1</p>
+<p>db2111-2</p></td>
+<td><p>DAS instance</p>
+<pre><code>cat &gt; /etc/init.d/dasusr1 &lt;&lt; EOF
+#!/bin/sh
+# Copyright (c) 2007 IBM Corp.
+#
+# Author: Valdemar Lemche &lt;valdemar@lemche.net&gt;
+#
+# /etc/init.d/dasusr1
+#
+### BEGIN INIT INFO
+# Provides:          dasusr1
+# Required-Start:    \$network
+# Required-Stop:
+# Default-Start:     3 5
+# Default-Stop:      0 1 2 4 6
+# Description: db2admin - Starts the DB2 administrative instance
+### END INIT INFO
+
+PATH=/sbin:/bin:/usr/sbin:/usr/bin:/usr/local/sbin:/usr/local/bin
+RUNDIR=/var/run
+DASUSR=dasusr1
+
+case &quot;\$1&quot; in
+    start)
+        echo -n &quot;Starting DB2 administrative instance, \$DASUSR: db2admin&quot;
+        su -l \$DASUSR -c &quot;db2admin start&quot; &gt;&gt; /var/log/rc\$DASUSR.log 2&gt;&amp;1
+        su -l \$DASUSR -c &quot;dasauto -on&quot; &gt;&gt; /var/log/rc\$DASUSR.log 2&gt;&amp;1
+        echo .
+        ;;
+    stop)
+        echo -n &quot;Stopping DB2 administrative instance, \$DASUSR: db2admin&quot;
+        su -l \$DASUSR -c &quot;dasauto -off&quot; &gt;&gt; /var/log/rc\$DASUSR.log 2&gt;&amp;1
+        su -l \$DASUSR -c &quot;db2admin stop&quot;  &gt;&gt; /var/log/rc\$DASUSR.log 2&gt;&amp;1
+        echo .
+        ;;
+    restart)
+        \$0 stop
+        \$0 start
+        ;;
+    *)
+        echo &quot;Usage: \$0 {start|stop|restart}&quot; &gt;&amp;2
+        exit 1
+        ;;
+esac
+exit 0
+EOF</code></pre></td>
+</tr>
+<tr>
+<td><p>db2111-1</p>
+<p>db2111-2</p></td>
+<td><p>DB2 instance</p>
+<pre><code>cat &gt; /etc/init.d/db2inst1 &lt;&lt; EOF
+#!/bin/sh
+# Copyright (c) 2007 IBM Corp.
+#
+# Author: Valdemar Lemche &lt;valdemar@lemche.net&gt;
+#
+# /etc/init.d/db2inst1
+#
+### BEGIN INIT INFO
+# Provides:          db2inst1
+# Required-Start:    \$network
+# Required-Stop:
+# Default-Start:     3 5
+# Default-Stop:      0 1 2 4 6
+# Description: db2start - Starts the DB2 instance db2inst1
+### END INIT INFO
+
+PATH=/sbin:/bin:/usr/sbin:/usr/bin:/usr/local/sbin:/usr/local/bin
+RUNDIR=/var/run
+DB2INST=db2inst1
+
+case &quot;\$1&quot; in
+    start)
+        echo -n &quot;Starting DB2 instance, \$DB2INST: db2start&quot;
+        su - \$DB2INST -c db2start  &gt;&gt; /var/log/rc\$DB2INST.log 2&gt;&amp;1
+        echo .
+        ;;
+    stop)
+        echo -n &quot;Stopping DB2 instance, \$DB2INST: db2stop&quot;
+        su - \$DB2INST -c &quot;db2 force application all&quot; &gt;&gt; /var/log/rc\$DB2INST.log 2&gt;&amp;1
+        su - \$DB2INST -c db2stop &gt;&gt; /var/log/rc\$DB2INST.log 2&gt;&amp;1
+        echo .
+        ;;
+    restart)
+        \$0 stop
+        \$0 start
+        ;;
+    *)
+        echo &quot;Usage: \$0 {start|stop|restart}&quot; &gt;&amp;2
+        exit 1
+        ;;
+esac
+exit 0
+EOF</code></pre></td>
+</tr>
+<tr>
+<td><p>db2111-1</p>
+<p>db2111-2</p></td>
+<td><p>Make the scripts executable</p>
+<pre><code>chmod +x /etc/init.d/dasusr1
+chmod +x /etc/init.d/db2inst1</code></pre></td>
+</tr>
+<tr>
+<td><p>db2111-1</p>
+<p>db2111-2</p></td>
+<td><p>The DB2 services are started automatically by the DB2 Fault Monitor, or by TSA, but if you would rather start them using a SysV script then run the command below. (Although if you use TSA, then that would really mess up your cluster)</p>
+<pre><code>chkconfig dasusr1 on
+chkconfig db2inst1 on</code></pre></td>
+</tr>
+</tbody>
+</table>
+<h2 id="db2-clients">DB2 clients</h2>
+<h3 id="install-db2-client-product">Install DB2 client product</h3>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th><p>Server</p></th>
+<th><p>Task</p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><p>db2-client</p></td>
+<td><p>Install DB2 Runtime Client 10.5 GA (10.5.0.0)</p>
+<pre><code>/net/files/srv/install/db2WSE/10503/linux64/WSE/db2_install -b /opt/ibm/db2/V11.1 -p RTCL -n</code></pre></td>
+</tr>
+<tr>
+<td><p>db2-client</p></td>
+<td><p>Install DB2 10.5 universal fixpack 3 (10.5.0.5)</p>
+<pre><code>/net/files/srv/install/db2fps/10505/linux64/universal/installFixPack -b /opt/ibm/db2/V11.1 -n</code></pre></td>
+</tr>
+<tr>
+<td><p>db2-client</p></td>
+<td><h4 id="create-a-client-instance-for-type-2-connections">Create a client instance for type 2 connections</h4>
+<p>Create the DB2 common instance group</p>
+<pre><code>groupadd db2iadm1</code></pre>
+<p>Create the instance user</p>
+<pre><code>useradd -m -g db2iadm1 -G db2iadm1 db2inst1
+passwd db2inst1 # use &quot;passw0rd&quot;</code></pre>
+<p>Create the client instance</p>
+<pre><code>/opt/ibm/db2/V11.1/instance/db2icrt -a SERVER -s CLIENT db2inst1</code></pre>
+<p>Connect your instance to a database on a remote DB2 server</p></td>
+</tr>
+<tr>
+<td><p>db2-client</p></td>
+<td><p>Become the instance user</p>
+<pre><code>su - db2inst1</code></pre></td>
+</tr>
+<tr>
+<td><p>db2-client</p></td>
+<td><p>Import the DB2 variables (PATH, instance name etc)</p>
+<pre><code>. ~/sqllib/db2profile</code></pre></td>
+</tr>
+<tr>
+<td><p>db2-client</p></td>
+<td><p>Catalog the remote DB2 server</p>
+<pre><code>db2 CATALOG TCPIP NODE DB2 REMOTE db2111-1.example.com SERVER 50001
+db2 TERMINATE</code></pre></td>
+</tr>
+<tr>
+<td><p>db2-client</p></td>
+<td><p>Catalog a database on the remote server</p>
+<pre><code>db2 CATALOG DATABASE HADRDB AS HADRDB AT NODE DB2
+db2 TERMINATE</code></pre></td>
+</tr>
+<tr>
+<td><p>db2-client</p></td>
+<td><p>Test that you can connect to the remote database</p>
+<pre><code>db2 CONNECT TO HADRDB USER db2inst1 USING passw0rd
+db2 TERMINATE</code></pre></td>
+</tr>
+<tr>
+<td><p>db2-client</p></td>
+<td><p>List cataloged nodes</p>
+<pre><code>db2 LIST NODE DIRECTORY</code></pre></td>
+</tr>
+<tr>
+<td><p>db2-client</p></td>
+<td><p>List cataloged databases</p>
+<pre><code>db2 LIST DATABASE DIRECTORY</code></pre></td>
+</tr>
+<tr>
+<td><p>db2-client</p></td>
+<td><p>Removing cataloged databases, and servers</p>
+<pre><code>db2 UNCATALOG DATABASE HADRDB
+db2 UNCATALOG NODE DB2
+db2 TERMINATE</code></pre></td>
+</tr>
+</tbody>
+</table>
+<h3 id="installing-data-studio-components">Installing Data Studio components</h3>
+<h4 id="installing-installation-manager">Installing Installation Manager</h4>
+<p>Download and install the latest from <a href="http://www-01.ibm.com/support/docview.wss?uid=swg27025142">Installation Manager and Packaging Utility download documents</a></p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th><p><strong>Server</strong></p></th>
+<th><p><strong>Task</strong></p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><p>db2-client</p></td>
+<td><p>Install Installation Manager 1.8.5.0</p>
+<pre><code>/net/files/srv/install/im/1850/linux64/tools/imcl\
+ install com.ibm.cic.agent\
+ -acceptLicense\
+ -accessRights group\
+ -eclipseLocation /opt/IBM/InstallationManager\
+ -installationDirectory /opt/IBM/InstallationManager\
+ -dataLocation /opt/IBM/IMDataLocation\
+ -log /tmp/install-im-log.xml\
+ -nl en\
+ -record /tmp/install-im-response.xml\
+ -repositories /net/files/srv/install/im/1850/linux64\
+ -sharedResourcesDirectory /opt/IBM/IMShared\
+ -preferences com.ibm.cic.common.core.preferences.keepFetchedFiles=false,\
+com.ibm.cic.common.core.preferences.preserveDownloadedArtifacts=false,\
+offering.service.repositories.areUsed=false,\
+com.ibm.cic.common.core.preferences.searchForUpdates=false\
+ -showVerboseProgress</code></pre></td>
+</tr>
+<tr>
+<td><p>db2-client</p></td>
+<td><p>Add imcl to PATH</p>
+<pre><code>cat &gt; /etc/profile.d/imcl_path.sh &lt;&lt; EOF
+#!/bin/sh
+test \$UID -lt 100 &amp;&amp; PATH=\${PATH}:/opt/IBM/InstallationManager/eclipse/tools
+export PATH
+EOF
+. /etc/profile.d/imcl_path.sh</code></pre></td>
+</tr>
+<tr>
+<td><p>db2-client</p></td>
+<td><p>Add imcl bash completion</p>
+<pre><code>wget -O /etc/bash_completion.d/imcl &quot;https://raw.githubusercontent.com/atterdag/bash-completion-imcl/master/imcl&quot;
+. /etc/bash_completion.d/imcl</code></pre></td>
+</tr>
+</tbody>
+</table>
+<h4 id="install-ds-client-4.1.2.0">Install DS Client 4.1.2.0</h4>
+<p>A list of DS image list can be found in this <a href="http://www-01.ibm.com/support/docview.wss?uid=swg24037681#Linux_tab">Download and install IBM Data Studio Version 4.1.x</a>.</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th><p><strong>Server</strong></p></th>
+<th><p><strong>Task</strong></p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><p>db2-client</p></td>
+<td><pre><code>imcl install com.ibm.datastudio.int.e42,com.ibm.ids.core,com.ibm.app.dev,com.ibm.db.admin,tune,com.ibm.db.runsql\
+ -acceptLicense\
+ -eclipseLocation /opt/IBM/DS4.1.2\
+ -installationDirectory /opt/IBM/DS4.1.2\
+ -installFixes none\
+ -log /tmp/install-dsclnt4120-log.xml\
+ -nl en\
+ -record /tmp/install-dsclnt4120-response.xml\
+ -repositories /net/files/srv/install/dsclnt/4120\
+ -sharedResourcesDirectory /opt/IBM/IMShared\
+ -preferences com.ibm.cic.common.core.preferences.keepFetchedFiles=false,\
+com.ibm.cic.common.core.preferences.prWSErveDownloadedArtifacts=false\
+ -properties user.help.option=remote\
+ -showVerboseProgress</code></pre></td>
+</tr>
+<tr>
+<td><p>db2-client</p></td>
+<td><p>After you install it, then you run by calling</p>
+<pre><code>/opt/IBM/DS4.1.2/eclipse </code></pre>
+<p>And the configuration is pretty self explanatory.</p></td>
+</tr>
+</tbody>
+</table>
+<h4 id="install-ds-web-console-4.1.1.0">Install DS Web Console 4.1.1.0</h4>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th><p><strong>Server</strong></p></th>
+<th><p><strong>Task</strong></p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><p>db2-client</p></td>
+<td><p>First create a response file</p>
+<pre><code>cat &gt; /tmp/install-dswc4110.rsp &lt;&lt; EOF
+#
+# Installation parameters
+#
+IBM_IM.INSTALL_DIR = //opt//IBM//InstallationManager//eclipse
+IBM_IM.SHARED_DIR = //opt//IBM//IBMIMShared
+PRODUCT.INSTALL_DIR = //opt//IBM//DSWC4.1.1
+
+#
+# Configuration parameters
+#
+WEB_CONSOLE.USER_NAME = admin
+WEB_CONSOLE.USER_PASSWORD = passw0rd
+WEB_CONSOLE.ENABLE_HTTP = TRUE
+WEB_CONSOLE.HTTP_PORT = 11086
+WEB_CONSOLE.ENABLE_HTTPS = FALSE
+WEB_CONSOLE.HTTPS_PORT = 11087
+WEB_CONSOLE.CONTROL_PORT = 11088
+WEB_CONSOLE.STOP_SERVER = TRUE
+EOF
+
+ -properties user.help.option=remote\
+ -showVerboseProgress</code></pre></td>
+</tr>
+<tr>
+<td><p>db2-client</p></td>
+<td><p>Then install using a IM wrapper script</p>
+<pre><code>/net/files/srv/install/dswc/4110/install_DSWC \
+-silent \
+-acceptLicense \
+-log /tmp/install-dswc4110.log \
+-input /tmp/install-dswc4110.rsp</code></pre>
+<p>Or you can just run imcl directly</p>
+<pre><code>imcl install com.ibm.com.ibm.datastudio.dswc.offering\
+ -acceptLicense\
+ -eclipseLocation /opt/IBM/DSWC4.1.1\
+ -installationDirectory /opt/IBM/DSWC4.1.1\
+ -installFixes none\
+ -log /tmp/install-dswc4110-log.xml\
+ -nl en\
+ -record /tmp/install-dswc4110-response.xml\
+ -repositories /net/files/srv/install/dswc/4110\
+ -sharedResourcesDirectory /opt/IBM/IMShared\
+ -preferences com.ibm.cic.common.core.preferences.keepFetchedFiles=false,\
+com.ibm.cic.common.core.preferences.prWSErveDownloadedArtifacts=false\</code></pre></td>
+</tr>
+<tr>
+<td></td>
+<td><p>Start with configuring DSWC with …</p>
+<pre><code>/opt/IBM/DSWC4.1.1/bin/config_DSWC -silent -input /tmp/install-dswc4110.rsp</code></pre>
+<p>And you access the console on http://db2111-1.example.com:11086</p></td>
+</tr>
+<tr>
+<td></td>
+<td><p>You control DSWC with</p>
+<pre><code>/opt/IBM/DSWC4.1.1/bin/start.sh
+/opt/IBM/DSWC4.1.1/bin/stop.sh
+/opt/IBM/DSWC4.1.1/bin/status.sh</code></pre></td>
+</tr>
+</tbody>
+</table>
+<h1 id="updating-db2">Updating DB2</h1>
+<h2 id="installing-a-db2-fixpack">Installing a DB2 fixpack</h2>
+<h3 id="for-standalone-servers">For standalone servers</h3>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th><p><strong>Server</strong></p></th>
+<th><p><strong>Task</strong></p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><p>db2111-1</p></td>
+<td><p>Stopping, and disable start up of all instances</p>
+<pre><code>for dbinst in `/opt/ibm/db2/V11.1/instance/db2ilist`; do
+  su -l $dbinst -c &quot;db2 DEACTIVATE DATABASE HADRDB; db2 STOP HADR ON DATABASE HADRDB; db2 force applications all; db2 terminate; db2stop; db2licd -end&quot;
+  /opt/ibm/db2/V11.1/bin/db2iauto -off $dbinst
+  /opt/ibm/db2/V11.1/bin/db2fm -i $dbinst -K
+  /opt/ibm/db2/V11.1/bin/db2fm -i $dbinst -k
+  /opt/ibm/db2/V11.1/bin/db2fm -i $dbinst -f off
+  /opt/ibm/db2/V11.1/bin/db2fm -i $dbinst -a off
+  /opt/ibm/db2/V11.1/bin/db2fm -i $dbinst -T 100/200
+done</code></pre></td>
+</tr>
+<tr>
+<td><p>db2111-1</p></td>
+<td><p>Disable DB2 Administration Server</p>
+<pre><code>su -l dasusr1 -c &quot;dasauto -off&quot;
+su -l dasusr1 -c &quot;db2admin stop&quot;</code></pre></td>
+</tr>
+<tr>
+<td><p>db2111-1</p></td>
+<td><p>Disable DB2 Fault Monitor</p>
+<pre><code>/opt/ibm/db2/V11.1/bin/db2fmcu -d 
+telinit q</code></pre></td>
+</tr>
+<tr>
+<td><p>db2111-1</p></td>
+<td><p>Clean memory for any DB2 related libraries</p>
+<pre><code>for dbinst in `/opt/ibm/db2/V11.1/instance/db2ilist`; do
+  su -l $dbinst -c &quot;ipclean&quot;
+done</code></pre></td>
+</tr>
+<tr>
+<td><p>db2111-1</p></td>
+<td><p>Check that no DB2 libraries are in memory</p>
+<pre><code>lsof +D /opt/ibm/db2/V11.1</code></pre></td>
+</tr>
+<tr>
+<td><p>db2111-1</p></td>
+<td><p>Installing universal fixpack</p>
+<pre><code>/net/files/srv/install/db2fps/10507/linux64/universal/installFixPack -b /opt/ibm/db2/V11.1 -n</code></pre></td>
+</tr>
+<tr>
+<td><p>db2111-1</p></td>
+<td><p>Update instances</p>
+<pre><code>for dbinst in `/opt/ibm/db2/V11.1/instance/db2ilist`; do
+  /opt/ibm/db2/V11.1/instance/db2iupdt $dbinst
+done</code></pre></td>
+</tr>
+<tr>
+<td><p>db2111-1</p></td>
+<td><p>Update DB2 Administration Server instance</p>
+<pre><code>/opt/ibm/db2/V11.1/instance/dasupdt</code></pre></td>
+</tr>
+<tr>
+<td><p>db2111-1</p></td>
+<td><p>Update and rebind all databases in all instances</p>
+<pre><code>for dbinst in `/opt/ibm/db2/V11.1/instance/db2ilist`; do
+  su -l $dbinst -c &quot;db2start&quot;
+  su -l $dbinst -c &quot;/usr/local/bin/db2_offline_backup_all.sh&quot;
+  su -l $dbinst -c &quot;/usr/local/bin/db2_update_all.sh&quot;
+  su -l $dbinst -c &quot;/usr/local/bin/db2_rebind_all.sh&quot;
+done</code></pre></td>
+</tr>
+<tr>
+<td><p>db2111-1</p></td>
+<td><p>Enable DB2 Fault Monitor</p>
+<pre><code>/opt/ibm/db2/V11.1/bin/db2fmcu -u -p /opt/ibm/db2/V11.1/bin/db2fmcd
+telinit q</code></pre></td>
+</tr>
+<tr>
+<td><p>db2111-1</p></td>
+<td><p>Enable DB2 Administration Server</p>
+<pre><code>su -l dasusr1 -c &quot;dasauto -on&quot;
+su -l dasusr1 -c &quot;db2admin start&quot;</code></pre></td>
+</tr>
+<tr>
+<td><p>db2111-1</p></td>
+<td><p>Enable DB2 Fault Monitor, and automatic start of all instances</p>
+<pre><code>for dbinst in `/opt/ibm/db2/V11.1/instance/db2ilist`; do
+  /opt/ibm/db2/V11.1/bin/db2fm -i $dbinst -f on
+  /opt/ibm/db2/V11.1/bin/db2fm -i $dbinst -a on
+  /opt/ibm/db2/V11.1/bin/db2fm -i $dbinst -T 100/200
+  /opt/ibm/db2/V11.1/bin/db2fm -i $dbinst -U
+  /opt/ibm/db2/V11.1/bin/db2fm -i $dbinst -S
+  /opt/ibm/db2/V11.1/bin/db2fm -i $dbinst -u
+  /opt/ibm/db2/V11.1/bin/db2fm -i $dbinst -s
+  /opt/ibm/db2/V11.1/bin/db2iauto -on $dbinst
+done</code></pre></td>
+</tr>
+</tbody>
+</table>
+<h3 id="for-clustered-servers-with-tsa">For clustered servers with TSA</h3>
+<pre><code>Ref http://www.ibm.com/support/knowledgecenter/SSEPGG_10.5.0/com.ibm.db2.luw.admin.ha.doc/doc/t0011766.html</code></pre>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th><pre><code>Server</code></pre></th>
+<th><pre><code>Task</code></pre></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><pre><code>db2111-2</code></pre></td>
+<td><pre><code>Take resource group offline on the standby node
+chrg -o offline db2_db2inst1_db2111-2_0-rg</code></pre></td>
+</tr>
+<tr>
+<td><pre><code>db2111-2</code></pre></td>
+<td><pre><code>Check that its offline
+lssam -g db2_db2inst1_db2111-2_0-rg</code></pre></td>
+</tr>
+<tr>
+<td><pre><code>db2111-2</code></pre></td>
+<td><pre><code>Stop node
+stoprpnode db2111-2</code></pre></td>
+</tr>
+<tr>
+<td><pre><code>db2111-2</code></pre></td>
+<td><pre><code>Disable DB2 Administration Server
+su -l dasusr1 -c &quot;dasauto -off&quot;
+su -l dasusr1 -c &quot;db2admin stop&quot;</code></pre></td>
+</tr>
+<tr>
+<td><pre><code>db2111-2</code></pre></td>
+<td><pre><code>Clean memory for any DB2 related libraries
+for dbinst in `/opt/ibm/db2/V11.1/instance/db2ilist`; do
+  su -l $dbinst -c &quot;ipclean&quot;
+done</code></pre></td>
+</tr>
+<tr>
+<td><pre><code>db2111-2</code></pre></td>
+<td><pre><code>Check that no DB2 libraries are in memory
+lsof +D /opt/ibm/db2/V11.1</code></pre></td>
+</tr>
+<tr>
+<td></td>
+<td><pre><code>Installing universal fixpack on standby node
+/net/files/srv/install/db2fps/1014/linux64/universal/installFixPack -b /opt/ibm/db2/V11.1 -n</code></pre></td>
+</tr>
+<tr>
+<td></td>
+<td><pre><code>Update instances
+for dbinst in `/opt/ibm/db2/V11.1/instance/db2ilist`; do
+  /opt/ibm/db2/V11.1/instance/db2iupdt $dbinst
+done</code></pre></td>
+</tr>
+<tr>
+<td></td>
+<td><pre><code>Update and rebind all databases in all instances
+for dbinst in `/opt/ibm/db2/V11.1/instance/db2ilist`; do
+  su -l $dbinst -c &quot;db2start&quot;
+  su -l $dbinst -c &quot;/usr/local/bin/db2_offline_backup_all.sh&quot;
+  su -l $dbinst -c &quot;/usr/local/bin/db2_update_all.sh&quot;
+  su -l $dbinst -c &quot;/usr/local/bin/db2_rebind_all.sh&quot;
+done</code></pre></td>
+</tr>
+<tr>
+<td></td>
+<td><pre><code>Enable DB2 Administration Server
+su -l dasusr1 -c &quot;dasauto -on&quot;
+su -l dasusr1 -c &quot;db2admin start&quot;</code></pre></td>
+</tr>
+<tr>
+<td></td>
+<td><pre><code>startrpdomain db2inst1_harddb
+chrp -o online db2_db2inst1_db2111-2_0-rg
+chrg -o online db2_db2inst1_db2111-2_0-rg
+lssam</code></pre></td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h1 id="uninstalling-db2">Uninstalling DB2</h1>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th><p><strong>Server</strong></p></th>
+<th><p><strong>Task</strong></p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><p>db2111-1</p>
+<p>db2111-2</p></td>
+<td><p>Disable DB2 Fault Monitor</p>
+<pre><code>/opt/ibm/db2/V11.1/bin/db2fmcu -d 
+telinit q</code></pre></td>
+</tr>
+<tr>
+<td><p>db2111-1</p>
+<p>db2111-2</p></td>
+<td><p>Remove TSA cluster configuration</p>
+<p>This will delete the cluster configuration in a nice way</p>
+<pre><code>for dbinst in `/opt/ibm/db2/V11.1/instance/db2ilist`; do
+  su -l $dbinst -c &quot;db2haicu -delete&quot;
+  rm ~${dbinst}/sqllib/cfg/db2ha.sys
+  su - $dbinst db2_kill
+done</code></pre>
+<p>This is a more brutal, but decisive clean-up of all the cluster configuration</p>
+<pre><code>/usr/sbin/rsct/install/bin/recfgct</code></pre></td>
+</tr>
+<tr>
+<td><p>db2111-1</p>
+<p>db2111-2</p></td>
+<td><p>Undefine a cluster manager for all instances</p>
+<pre><code>for dbinst in `/opt/ibm/db2/V11.1/instance/db2ilist`; do
+  su -l $dbinst -c &quot;db2 update dbm cfg using CLUSTER_MGR NULL&quot;
+done</code></pre></td>
+</tr>
+<tr>
+<td><p>db2111-1</p>
+<p>db2111-2</p></td>
+<td><p>Shutdown, and remove all instances</p>
+<pre><code>for dbinst in `/opt/ibm/db2/V11.1/instance/db2ilist`; do
+  su -l $dbinst -c &quot;db2 terminate; db2 force applications all; db2stop force; db2licd -end&quot; &amp;&amp; \
+  /opt/ibm/db2/V11.1/bin/db2iauto -off $dbinst &amp;&amp; \
+  /opt/ibm/db2/V11.1/bin/db2fm -i $dbinst -K &amp;&amp; \
+  /opt/ibm/db2/V11.1/bin/db2fm -i $dbinst -k &amp;&amp; \
+  /opt/ibm/db2/V11.1/bin/db2fm -i $dbinst -f off &amp;&amp; \
+  /opt/ibm/db2/V11.1/bin/db2fm -i $dbinst -a off &amp;&amp; \
+  /opt/ibm/db2/V11.1/bin/db2fm -i $dbinst -T 100/200 &amp;&amp; \
+  /opt/ibm/db2/V11.1/instance/db2idrop $dbinst &amp;&amp; \
+  userdel -r $dbinst &amp;&amp; \
+  sed -i -e &#39;/^db2c_${dbinst}.*$/d&#39; /etc/services &amp;&amp; \
+  sed -i -e &#39;/^DB2_${dbinst}_hadr.*$/d&#39; /etc/services
+done</code></pre>
+<p>Restore local hosts file to normal</p>
+<pre><code>sed -i &#39;s/^#127\.0\.0\.2/127.0.0.2/g&#39; /etc/hosts
+if [ $HOSTNAME == db2111-1 ]; then sed -i -e &#39;/^.*db2111-2$/d&#39; /etc/hosts; else sed -i -e &#39;/^.*db2111-1$/d&#39; /etc/hosts; fi</code></pre></td>
+</tr>
+<tr>
+<td><p>db2111-1</p>
+<p>db2111-2</p></td>
+<td><p>Stop, and remove DAS instance</p>
+<pre><code>su -l dasusr1 -c &quot;dasauto -off&quot;
+su -l dasusr1 -c &quot;db2admin stop&quot;
+/opt/ibm/db2/V11.1/instance/dasdrop</code></pre></td>
+</tr>
+<tr>
+<td><p>db2111-1</p>
+<p>db2111-2</p></td>
+<td><p>Delete global users, and groups</p>
+<pre><code>userdel -r dasusr1
+userdel -r db2fenc1
+groupdel dasadm1
+groupdel db2fadm1
+groupdel db2iadm1
+groupdel db2iusr1
+groupdel db2irun1</code></pre></td>
+</tr>
+<tr>
+<td><p>db2111-1</p>
+<p>db2111-2</p></td>
+<td><p>Uninstall all DB2 features, incl TSA etc</p>
+<pre><code>/opt/ibm/db2/V11.1/install/db2_deinstall -a</code></pre></td>
+</tr>
+<tr>
+<td><p>db2111-1</p>
+<p>db2111-2</p></td>
+<td><p>Remove log files, old directories etc</p>
+<pre><code>rm -fr /net/main/srv/shared/db2 /tmp/db2* /tmp/installFixPack.log.* /tmp/SQLDIR.* /tmp/errmbatch /tmp/saved_errmbatch /opt/ibm/db2 /tmp/.com_ibm_tools_attach /tmp/installSAM.0000.log /tmp/uninstallSAM.1.log /tmp/uninstallSAMx /tmp/uninstallSAMx.out</code></pre></td>
+</tr>
+</tbody>
+</table>
+<p>/</p>
+</body>
+</html>
